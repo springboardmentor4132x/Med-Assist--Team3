@@ -12,10 +12,14 @@ from app.data.treatment_knowledge import CONDITION_ADVISORY_MAP
 from app.models.user import User, UserRole
 from app.schemas.recommendations import (
     HealthcareRecommendationResult,
+    PreventiveCareResult,
     RecommendationRequest,
 )
 from app.services.healthcare_recommendation_service import (
     generate_healthcare_recommendations,
+)
+from app.services.preventive_care_service import (
+    generate_preventive_care_suggestions,
 )
 from app.services.medical_history_service import get_or_initialize_history
 
@@ -63,6 +67,21 @@ def get_healthcare_recommendations(
 ) -> HealthcareRecommendationResult:
     history = _load_effective_history(payload, db, current_user)
     return generate_healthcare_recommendations(payload, medical_history=history)
+
+
+@router.post(
+    "/preventive-care",
+    response_model=PreventiveCareResult,
+    status_code=status.HTTP_200_OK,
+    summary="Generate preventive care, screenings, vaccinations & hygiene guidance",
+)
+def get_preventive_care_suggestions(
+    payload: RecommendationRequest,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
+) -> PreventiveCareResult:
+    history = _load_effective_history(payload, db, current_user)
+    return generate_preventive_care_suggestions(payload, medical_history=history)
 
 
 @router.get(
