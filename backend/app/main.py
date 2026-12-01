@@ -12,6 +12,7 @@ from app.api.routes.protected import router as protected_router
 from app.api.routes.symptoms import router as symptoms_router
 from app.api.routes.disease_prediction import router as predictions_router
 from app.api.routes.severity import router as severity_router
+from app.api.routes.emergency import router as emergency_router
 from app.api.routes import medical_history
 from app.api.routes.health_risk import router as health_risk_router
 
@@ -70,6 +71,7 @@ def create_app(
     app.include_router(predictions_router, prefix="/api/v1")
     app.include_router(severity_router, prefix="/api/v1")
     app.include_router(health_risk_router, prefix="/api/v1")
+    app.include_router(emergency_router, prefix="/api/v1")
     return app
 
 
