@@ -6,6 +6,7 @@ import type {
   EmergencyAssessmentRequest,
   EmergencyAssessmentResponse,
 } from "../types/emergency";
+import { getStoredTokens } from "./api";
 
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -13,12 +14,12 @@ const API_BASE =
 export async function evaluateEmergencyTriage(
   payload: EmergencyAssessmentRequest
 ): Promise<EmergencyAssessmentResponse> {
-  const token = localStorage.getItem("token");
+  const { accessToken } = getStoredTokens();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+  if (accessToken) {
+    headers["Authorization"] = `Bearer ${accessToken}`;
   }
 
   const response = await fetch(`${API_BASE}/api/v1/emergency/evaluate`, {
