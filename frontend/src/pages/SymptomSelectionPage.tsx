@@ -19,15 +19,17 @@ import {
 import { AppNavbar } from "../components/AppNavbar";
 import { DiseasePredictionCard } from "../components/DiseasePredictionCard";
 import { EmergencyAlertBanner } from "../components/EmergencyAlertBanner";
+import { RiskAssessmentCard } from "../components/RiskAssessmentCard";
 import {
   fetchMySymptomAssessments,
   fetchSymptomsCatalog,
   submitSelectedSymptoms,
 } from "../services/symptoms";
 import { fetchComprehensivePrediction } from "../services/predictions";
-import { evaluateEmergencyTriage } from "../services/emergency";
+import { evaluateUnifiedRisk } from "../services/risk";
 import type { ComprehensivePredictionResponse } from "../types/predictions";
-import type { EmergencyAssessmentResponse } from "../types/emergency";
+import type { EmergencyAssessmentResponse, VitalSignsInput } from "../types/emergency";
+import type { RiskCategorizationResponse } from "../types/risk";
 import type {
   ClusterCoherence,
   IntegratedSymptomAssessmentResponse,
@@ -75,6 +77,16 @@ export function SymptomSelectionPage() {
     useState<ComprehensivePredictionResponse | null>(null);
   const [emergencyAssessment, setEmergencyAssessment] =
     useState<EmergencyAssessmentResponse | null>(null);
+  const [riskAssessment, setRiskAssessment] =
+    useState<RiskCategorizationResponse | null>(null);
+  const [showVitals, setShowVitals] = useState(false);
+  const [vitalsInput, setVitalsInput] = useState({
+    heart_rate: "",
+    systolic_bp: "",
+    diastolic_bp: "",
+    spo2: "",
+    temperature: "",
+  });
 
   const [historyList, setHistoryList] = useState<
     IntegratedSymptomAssessmentResponse[]
@@ -212,15 +224,42 @@ export function SymptomSelectionPage() {
       setError("");
 
       const symptomIds = selected.map((s) => s.symptom_id);
-      const [assessmentRes, predictionRes, emergencyRes] = await Promise.all([
+
+      const parsedVitals: VitalSignsInput = {};
+      if (vitalsInput.heart_rate.trim()) parsedVitals.heart_rate = Number(vitalsInput.heart_rate);
+      if (vitalsInput.systolic_bp.trim()) parsedVitals.systolic_bp = Number(vitalsInput.systolic_bp);
+      if (vitalsInput.diastolic_bp.trim()) parsedVitals.diastolic_bp = Number(vitalsInput.diastolic_bp);
+      if (vitalsInput.spo2.trim()) parsedVitals.spo2 = Number(vitalsInput.spo2);
+      if (vitalsInput.temperature.trim()) parsedVitals.temperature = Number(vitalsInput.temperature);
+      const hasVitals = Object.keys(parsedVitals).length > 0;
+
+      const [assessmentRes, predictionRes] = await Promise.all([
         submitSelectedSymptoms(selected),
         fetchComprehensivePrediction(symptomIds).catch(() => null),
-        evaluateEmergencyTriage({ symptoms: symptomIds }).catch(() => null),
       ]);
+
+      const riskRes = await evaluateUnifiedRisk({
+        symptoms: selected.map((s) => ({
+          symptom_id: s.symptom_id,
+          severity: s.severity,
+          duration_days: s.duration_days,
+        })),
+        ...(hasVitals ? { vitals: parsedVitals } : {}),
+        ...(predictionRes
+          ? {
+              disease_prediction: {
+                predicted_disease: predictionRes.classification.predicted_disease,
+                urgency_level: predictionRes.classification.urgency_level,
+                confidence_percent: predictionRes.confidence.confidence_percent,
+              },
+            }
+          : {}),
+      }).catch(() => null);
 
       setAssessment(assessmentRes);
       setDiseasePrediction(predictionRes);
-      setEmergencyAssessment(emergencyRes);
+      setRiskAssessment(riskRes);
+      setEmergencyAssessment(riskRes?.emergency_assessment ?? null);
       setHistoryList((prev) => [assessmentRes, ...prev]);
 
       window.requestAnimationFrame(() => {
@@ -527,6 +566,85 @@ export function SymptomSelectionPage() {
               </div>
             )}
 
+            {/* Optional Clinical Vital Signs Toggle & Inputs */}
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              <button
+                type="button"
+                onClick={() => setShowVitals((v) => !v)}
+                className="flex w-full items-center justify-between text-xs font-semibold text-slate-700 hover:text-teal-700"
+              >
+                <span className="flex items-center gap-1.5">
+                  <HeartPulse className="h-3.5 w-3.5 text-teal-600" />
+                  Clinical Vital Signs (Optional)
+                </span>
+                <span className="text-[11px] text-teal-700">
+                  {showVitals ? "Hide" : "Add Vitals"}
+                </span>
+              </button>
+
+              {showVitals && (
+                <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-200 pt-3">
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold text-slate-500">
+                      Heart Rate (bpm)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 78"
+                      value={vitalsInput.heart_rate}
+                      onChange={(e) =>
+                        setVitalsInput((prev) => ({ ...prev, heart_rate: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold text-slate-500">
+                      SpO₂ Oxygen (%)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 98"
+                      value={vitalsInput.spo2}
+                      onChange={(e) =>
+                        setVitalsInput((prev) => ({ ...prev, spo2: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold text-slate-500">
+                      Systolic BP (mmHg)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 120"
+                      value={vitalsInput.systolic_bp}
+                      onChange={(e) =>
+                        setVitalsInput((prev) => ({ ...prev, systolic_bp: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold text-slate-500">
+                      Temp (°C)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      placeholder="e.g. 37.0"
+                      value={vitalsInput.temperature}
+                      onChange={(e) =>
+                        setVitalsInput((prev) => ({ ...prev, temperature: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={handleAnalyzeAndSubmit}
@@ -564,6 +682,9 @@ export function SymptomSelectionPage() {
         {diseasePrediction && (
           <DiseasePredictionCard prediction={diseasePrediction} />
         )}
+
+        {/* Module 4: Unified Risk Stratification & Severity Card */}
+        {riskAssessment && <RiskAssessmentCard risk={riskAssessment} />}
 
         {/* Live Clinical Analysis & Medical History Integration Results */}
         {assessment && (
