@@ -20,6 +20,7 @@ import { AppNavbar } from "../components/AppNavbar";
 import { DiseasePredictionCard } from "../components/DiseasePredictionCard";
 import { EmergencyAlertBanner } from "../components/EmergencyAlertBanner";
 import { RiskAssessmentCard } from "../components/RiskAssessmentCard";
+import { TreatmentRecommendationCard } from "../components/TreatmentRecommendationCard";
 import {
   fetchMySymptomAssessments,
   fetchSymptomsCatalog,
@@ -27,9 +28,11 @@ import {
 } from "../services/symptoms";
 import { fetchComprehensivePrediction } from "../services/predictions";
 import { evaluateUnifiedRisk } from "../services/risk";
+import { fetchComprehensiveRecommendations } from "../services/recommendations";
 import type { ComprehensivePredictionResponse } from "../types/predictions";
 import type { EmergencyAssessmentResponse, VitalSignsInput } from "../types/emergency";
 import type { RiskCategorizationResponse } from "../types/risk";
+import type { ComprehensiveRecommendationResponse } from "../types/recommendations";
 import type {
   ClusterCoherence,
   IntegratedSymptomAssessmentResponse,
@@ -79,6 +82,8 @@ export function SymptomSelectionPage() {
     useState<EmergencyAssessmentResponse | null>(null);
   const [riskAssessment, setRiskAssessment] =
     useState<RiskCategorizationResponse | null>(null);
+  const [recommendations, setRecommendations] =
+    useState<ComprehensiveRecommendationResponse | null>(null);
   const [showVitals, setShowVitals] = useState(false);
   const [vitalsInput, setVitalsInput] = useState({
     heart_rate: "",
@@ -256,9 +261,18 @@ export function SymptomSelectionPage() {
           : {}),
       }).catch(() => null);
 
+      const recRes = await fetchComprehensiveRecommendations({
+        predicted_disease: predictionRes?.classification.predicted_disease,
+        disease_category: predictionRes?.classification.category,
+        symptoms: symptomIds,
+        risk_category: riskRes?.risk_category ?? "Moderate",
+        severity_grade: riskRes?.severity_evaluation.severity_grade,
+      }).catch(() => null);
+
       setAssessment(assessmentRes);
       setDiseasePrediction(predictionRes);
       setRiskAssessment(riskRes);
+      setRecommendations(recRes);
       setEmergencyAssessment(riskRes?.emergency_assessment ?? null);
       setHistoryList((prev) => [assessmentRes, ...prev]);
 
@@ -685,6 +699,11 @@ export function SymptomSelectionPage() {
 
         {/* Module 4: Unified Risk Stratification & Severity Card */}
         {riskAssessment && <RiskAssessmentCard risk={riskAssessment} />}
+
+        {/* Module 5: Personalized Clinical Care, Lifestyle & Follow-Up Plan */}
+        {recommendations && (
+          <TreatmentRecommendationCard recommendations={recommendations} />
+        )}
 
         {/* Live Clinical Analysis & Medical History Integration Results */}
         {assessment && (

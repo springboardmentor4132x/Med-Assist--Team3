@@ -6,10 +6,13 @@ from app.models.symptom_submission import SymptomSubmission
 from app.models.user import User, UserRole
 from app.models.medical_history import MedicalHistory
 from app.models.health_risk_assessment import HealthRiskAssessment
+from app.models.recommendation_plan import RecommendationPlan
 
 __all__ = [
     "AuthAuditLog",
+    "HealthRiskAssessment",
     "MedicalHistory",
+    "RecommendationPlan",
     "RevokedToken",
     "SymptomSubmission",
     "User",

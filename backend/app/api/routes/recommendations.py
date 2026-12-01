@@ -7,14 +7,28 @@ from typing import Any
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user_optional, get_db
+from app.api.deps import (
+    get_current_user,
+    get_current_user_optional,
+    get_db,
+    require_roles,
+)
 from app.data.treatment_knowledge import CONDITION_ADVISORY_MAP
 from app.models.user import User, UserRole
 from app.schemas.recommendations import (
+    ComprehensiveRecommendationResponse,
+    FollowUpGuidanceResult,
     HealthcareRecommendationResult,
     LifestyleAdviceResult,
     PreventiveCareResult,
     RecommendationRequest,
+    SavedRecommendationPlanItem,
+)
+from app.services.follow_up_service import (
+    generate_comprehensive_recommendations,
+    generate_follow_up_guidance,
+    list_user_recommendation_plans,
+    save_recommendation_plan,
 )
 from app.services.healthcare_recommendation_service import (
     generate_healthcare_recommendations,
@@ -99,6 +113,66 @@ def get_lifestyle_advice(
 ) -> LifestyleAdviceResult:
     history = _load_effective_history(payload, db, current_user)
     return generate_lifestyle_advice(payload, medical_history=history)
+
+
+@router.post(
+    "/follow-up",
+    response_model=FollowUpGuidanceResult,
+    status_code=status.HTTP_200_OK,
+    summary="Generate risk-stratified follow-up timeline and 'When to Consult a Doctor' triggers",
+)
+def get_follow_up_guidance(
+    payload: RecommendationRequest,
+) -> FollowUpGuidanceResult:
+    return generate_follow_up_guidance(payload)
+
+
+@router.post(
+    "/comprehensive",
+    response_model=ComprehensiveRecommendationResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Generate complete clinical treatment, preventive, lifestyle & follow-up advisory plan",
+)
+def get_comprehensive_recommendations(
+    payload: RecommendationRequest,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
+) -> ComprehensiveRecommendationResponse:
+    history = _load_effective_history(payload, db, current_user)
+    plan = generate_comprehensive_recommendations(payload, medical_history=history)
+
+    if current_user is not None:
+        plan_id = save_recommendation_plan(db=db, user_id=current_user.id, response=plan)
+        plan.plan_id = plan_id
+
+    return plan
+
+
+@router.get(
+    "/plans/me",
+    response_model=list[SavedRecommendationPlanItem],
+    summary="List saved clinical recommendation plans for the authenticated user",
+)
+def get_my_recommendation_plans(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[SavedRecommendationPlanItem]:
+    return list_user_recommendation_plans(db, current_user.id)
+
+
+@router.get(
+    "/plans/patient/{patient_id}",
+    response_model=list[SavedRecommendationPlanItem],
+    summary="Clinician RBAC endpoint to view a patient's saved recommendation plans",
+)
+def get_patient_recommendation_plans(
+    patient_id: int,
+    db: Session = Depends(get_db),
+    _clinician: User = Depends(
+        require_roles(UserRole.DOCTOR, UserRole.CLINIC, UserRole.ADMIN)
+    ),
+) -> list[SavedRecommendationPlanItem]:
+    return list_user_recommendation_plans(db, patient_id)
 
 
 @router.get(
