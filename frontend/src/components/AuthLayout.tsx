@@ -47,15 +47,15 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
               <Stethoscope className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold tracking-wide text-white">MedAssist AI</p>
-              <p className="text-xs text-teal-200">Medical Symptom &amp; Risk Platform</p>
+              <p className="text-base font-semibold tracking-wide text-white">MedAssist AI</p>
+              <p className="text-base text-teal-200">Medical Symptom &amp; Risk Platform</p>
             </div>
           </div>
 
           <h1 className="mt-10 text-3xl font-bold leading-tight tracking-tight text-white">
             Early health insights powered by secure medical AI.
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-teal-100/90">
+          <p className="mt-4 text-base leading-relaxed text-teal-100/90">
             Centralized platform for symptom analysis, preliminary disease prediction, risk
             scoring, and clinical health reports.
           </p>
@@ -72,8 +72,8 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-white">{item.title}</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-teal-100/80">
+                    <h2 className="text-base font-semibold text-white">{item.title}</h2>
+                    <p className="mt-1 text-base leading-relaxed text-teal-100/80">
                       {item.description}
                     </p>
                   </div>
@@ -83,12 +83,12 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           </div>
         </div>
 
-        <div className="relative z-10 mt-8 border-t border-white/10 pt-5 text-xs text-teal-100/75">
+        <div className="relative z-10 mt-8 border-t border-white/10 pt-5 text-base text-teal-100/75">
           <div className="flex flex-wrap gap-2">
             {["Patients", "Doctors", "Clinics", "Admins"].map((role) => (
               <span
                 key={role}
-                className="rounded-full border border-teal-300/25 bg-teal-400/10 px-2.5 py-0.5 text-[11px] font-medium text-teal-100"
+                className="rounded-full border border-teal-300/25 bg-teal-400/10 px-2.5 py-0.5 text-sm font-medium text-teal-100"
               >
                 {role}
               </span>
@@ -111,20 +111,20 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
             </span>
             <div>
               <p className="text-base font-bold text-slate-900">MedAssist AI</p>
-              <p className="text-xs text-slate-500">Medical Symptom Analysis &amp; Prediction</p>
+              <p className="text-base text-slate-500">Medical Symptom Analysis &amp; Prediction</p>
             </div>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xl shadow-slate-200/50 sm:p-9">
             <header className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
-              <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
+              <p className="mt-1.5 text-base text-slate-500">{subtitle}</p>
             </header>
 
             {children}
           </div>
 
-          <p className="mt-6 text-center text-xs text-slate-400">
+          <p className="mt-6 text-center text-base text-slate-500">
             Encrypted clinical sessions &amp; privacy-first health access
           </p>
         </div>

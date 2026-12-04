@@ -23,12 +23,12 @@ export function AppNavbar() {
   const isPatient = user.role === "patient";
 
   const navItems = [
-    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/symptoms", label: "Symptom Checker", icon: HeartPulse },
+    { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { to: "/symptoms", label: "Check symptoms", icon: HeartPulse },
     isPatient
-      ? { to: "/medical-history", label: "Medical History", icon: ClipboardList }
+      ? { to: "/medical-history", label: "Health history", icon: ClipboardList }
       : { to: "/patient-history", label: "Patient Records", icon: ClipboardList },
-    { to: "/profile", label: "Profile", icon: UserIcon },
+    { to: "/profile", label: "My profile", icon: UserIcon },
   ];
 
   async function handleLogout() {
@@ -43,26 +43,26 @@ export function AppNavbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
         {/* Brand */}
         <Link
           to="/dashboard"
-          className="flex items-center gap-3 focus:outline-none"
+          className="flex min-h-11 min-w-0 items-center gap-2.5 focus-visible:rounded-xl"
           onClick={() => setMobileMenuOpen(false)}
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
             <Stethoscope className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <p className="text-sm font-bold tracking-tight text-slate-900">MedAssist AI</p>
-            <p className="hidden text-[11px] text-slate-500 sm:block">
-              Clinical Decision Support
+            <p className="text-lg font-bold tracking-tight text-slate-900">MedAssist AI</p>
+            <p className="hidden text-sm text-slate-500 sm:block">
+              Health guidance
             </p>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -70,7 +70,7 @@ export function AppNavbar() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  `inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${
                     isActive
                       ? "bg-teal-50 text-teal-800 ring-1 ring-teal-200/80"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -85,23 +85,23 @@ export function AppNavbar() {
         </nav>
 
         {/* User & Sign Out (Desktop) */}
-        <div className="hidden items-center gap-3 md:flex">
-          <div className="hidden text-right lg:block">
-            <p className="max-w-[160px] truncate text-xs font-semibold text-slate-800">
+        <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden text-right xl:block">
+            <p className="max-w-[180px] truncate text-sm font-semibold text-slate-800">
               {user.full_name}
             </p>
-            <p className="max-w-[160px] truncate text-[11px] text-slate-500">
+            <p className="max-w-[160px] truncate text-sm text-slate-500">
               {user.email}
             </p>
           </div>
-          <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-teal-800">
+          <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-sm font-semibold capitalize text-teal-800">
             {user.role}
           </span>
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
           >
             <LogOut className="h-3.5 w-3.5" />
             {loggingOut ? "Signing out…" : "Sign Out"}
@@ -109,8 +109,8 @@ export function AppNavbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="flex items-center gap-2 md:hidden">
-          <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-teal-800">
+        <div className="flex items-center gap-2 lg:hidden">
+          <span className="hidden rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-sm font-semibold capitalize text-teal-800 sm:inline-flex">
             {user.role}
           </span>
           <button
@@ -118,6 +118,7 @@ export function AppNavbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
             className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -127,12 +128,12 @@ export function AppNavbar() {
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 pb-4 pt-3 md:hidden">
+        <div id="mobile-navigation" className="border-t border-slate-200 bg-white px-4 pb-4 pt-3 lg:hidden">
           <div className="mb-3 rounded-xl bg-slate-50 px-3 py-2">
-            <p className="text-xs font-semibold text-slate-800">{user.full_name}</p>
-            <p className="text-[11px] text-slate-500">{user.email}</p>
+            <p className="break-words text-sm font-semibold text-slate-800">{user.full_name}</p>
+            <p className="break-all text-sm text-slate-600">{user.email}</p>
           </div>
-          <nav className="space-y-1">
+          <nav aria-label="Mobile navigation" className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -141,7 +142,7 @@ export function AppNavbar() {
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                    `flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                       isActive
                         ? "bg-teal-50 text-teal-800"
                         : "text-slate-700 hover:bg-slate-100"
@@ -158,7 +159,7 @@ export function AppNavbar() {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
           >
             <LogOut className="h-4 w-4" />
             {loggingOut ? "Signing out…" : "Sign Out"}

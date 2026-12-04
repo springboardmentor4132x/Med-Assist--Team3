@@ -174,7 +174,7 @@ export function ProfilePage() {
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="text-center">
           <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-base text-slate-600">
             Loading your profile...
           </p>
         </div>
@@ -190,7 +190,7 @@ export function ProfilePage() {
           <h2 className="mt-3 text-lg font-bold text-slate-900">
             Profile unavailable
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-base text-slate-600">
             {error || "We could not retrieve your profile."}
           </p>
           <button
@@ -213,20 +213,20 @@ export function ProfilePage() {
           <h2 className="text-2xl font-bold text-slate-900">
             My Profile
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-base text-slate-500">
             View and manage your MedAssist AI account information.
           </p>
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-base text-rose-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
 
         {success && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
             <CheckCircle2 className="h-4 w-4" />
             {success}
           </div>
@@ -238,10 +238,10 @@ export function ProfilePage() {
               <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/15">
                 <UserRound className="h-10 w-10" />
               </div>
-              <div>
-                <h3 className="text-xl font-bold">{profile.full_name}</h3>
-                <p className="mt-1 text-sm text-teal-50">{profile.email}</p>
-                <span className="mt-3 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold capitalize">
+              <div className="min-w-0">
+                <h3 className="break-words text-xl font-bold">{profile.full_name}</h3>
+                <p className="mt-1 break-all text-base text-teal-50">{profile.email}</p>
+                <span className="mt-3 inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold capitalize">
                   {profile.role}
                 </span>
               </div>
@@ -249,12 +249,12 @@ export function ProfilePage() {
           </div>
 
           <div className="p-6 sm:p-8">
-            <div className="mb-6 flex items-center justify-between gap-3">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-bold text-slate-900">
                   Personal Information
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-base text-slate-500">
                   Your registered account details.
                 </p>
               </div>
@@ -276,7 +276,7 @@ export function ProfilePage() {
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">
+                <label className="mb-2 block text-sm font-semibold text-slate-500">
                   Full Name
                 </label>
                 {editing ? (
@@ -284,13 +284,13 @@ export function ProfilePage() {
                     value={fullName}
                     onChange={(event) => setFullName(event.target.value)}
                     maxLength={120}
-                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                     placeholder="Enter your full name"
                   />
                 ) : (
                   <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
                     <UserRound className="h-5 w-5 text-teal-700" />
-                    <span className="text-sm font-medium text-slate-800">
+                    <span className="text-base font-medium text-slate-800">
                       {profile.full_name}
                     </span>
                   </div>
@@ -298,37 +298,37 @@ export function ProfilePage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">
+                <label className="mb-2 block text-sm font-semibold text-slate-500">
                   Email Address
                 </label>
                 <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
                   <Mail className="h-5 w-5 text-teal-700" />
-                  <span className="break-all text-sm text-slate-800">
+                  <span className="break-all text-base text-slate-800">
                     {profile.email}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-base text-slate-500">
                   Email cannot be changed here.
                 </p>
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">
+                <label className="mb-2 block text-sm font-semibold text-slate-500">
                   Account Role
                 </label>
                 <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
                   <ShieldCheck className="h-5 w-5 text-teal-700" />
-                  <span className="text-sm font-medium capitalize text-slate-800">
+                  <span className="text-base font-medium capitalize text-slate-800">
                     {profile.role}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-base text-slate-500">
                   Role changes are restricted to authorized administration.
                 </p>
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">
+                <label className="mb-2 block text-sm font-semibold text-slate-500">
                   Account Status
                 </label>
                 <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
@@ -337,31 +337,31 @@ export function ProfilePage() {
                       profile.is_active ? "bg-emerald-500" : "bg-rose-500"
                     }`}
                   />
-                  <span className="text-sm font-medium text-slate-800">
+                  <span className="text-base font-medium text-slate-800">
                     {profile.is_active ? "Active" : "Inactive"}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">
+                <label className="mb-2 block text-sm font-semibold text-slate-500">
                   Account Created
                 </label>
                 <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
                   <CalendarDays className="h-5 w-5 text-teal-700" />
-                  <span className="text-sm text-slate-800">
+                  <span className="text-base text-slate-800">
                     {new Date(profile.created_at).toLocaleDateString()}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">
+                <label className="mb-2 block text-sm font-semibold text-slate-500">
                   Last Login
                 </label>
                 <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
                   <Clock className="h-5 w-5 text-teal-700" />
-                  <span className="text-sm text-slate-800">
+                  <span className="text-base text-slate-800">
                     {profile.last_login_at
                       ? new Date(profile.last_login_at).toLocaleString()
                       : "Not available"}
@@ -402,22 +402,22 @@ export function ProfilePage() {
               <h3 className="font-bold text-slate-900">
                 Role & Access Information
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-base text-slate-500">
                 Your account's assigned platform role.
               </p>
             </div>
           </div>
 
           <div className="mt-5 rounded-xl bg-slate-50 p-4">
-            <p className="text-sm font-semibold capitalize text-slate-900">
+            <p className="text-base font-semibold capitalize text-slate-900">
               {details.title}
             </p>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-base text-slate-600">
               {details.description}
             </p>
           </div>
 
-          <p className="mt-4 text-xs leading-5 text-slate-500">
+          <p className="mt-4 text-base leading-5 text-slate-500">
             Account roles and clinical permissions are managed by your healthcare organization administrator.
           </p>
         </section>
@@ -432,7 +432,7 @@ export function ProfilePage() {
                 <h3 className="font-bold text-slate-900">
                   Patient Medical History
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-base text-slate-500">
                   Manage your chronic conditions, allergies, medications, and lifestyle factors.
                 </p>
               </div>
@@ -452,20 +452,20 @@ export function ProfilePage() {
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-bold text-slate-900">Recent Sign-In Activity</h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-base text-slate-500">
                 Recent security and sign-in history for your account.
               </p>
             </div>
-            <Clock className="h-4 w-4 text-slate-400" />
+            <Clock className="h-4 w-4 text-slate-500" />
           </div>
 
           {recentActivity.length === 0 ? (
-            <p className="mt-4 rounded-xl bg-slate-50 py-5 text-center text-xs text-slate-500">
+            <p className="mt-4 rounded-xl bg-slate-50 py-5 text-center text-base text-slate-500">
               No recent sign-in activity recorded yet.
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-base">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
                     <th className="py-2 pr-4 font-semibold">Activity</th>
@@ -484,7 +484,7 @@ export function ProfilePage() {
                         </td>
                         <td className="py-2.5 pr-4">
                           <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-semibold ${
                               log.success
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-rose-50 text-rose-700"
@@ -496,7 +496,7 @@ export function ProfilePage() {
                         <td className="py-2.5 pr-4 text-slate-600">
                           {formatted.summary}
                         </td>
-                        <td className="whitespace-nowrap py-2.5 text-slate-400">
+                        <td className="whitespace-nowrap py-2.5 text-slate-500">
                           {new Date(log.created_at).toLocaleString()}
                         </td>
                       </tr>

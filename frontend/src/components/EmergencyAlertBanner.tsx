@@ -47,17 +47,17 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`rounded-full px-3 py-0.5 text-xs font-black uppercase tracking-wider text-white shadow-xs ${
+                className={`rounded-full px-3 py-0.5 text-sm font-black uppercase tracking-wider text-white shadow-xs ${
                   isCritical ? "bg-rose-700" : "bg-amber-700"
                 }`}
               >
                 {isCritical ? "CRITICAL CLINICAL EMERGENCY" : "HIGH CLINICAL URGENCY"}
               </span>
-              <span className="rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">
+              <span className="rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-sm font-bold text-rose-800">
                 Risk Score: {emergency.risk_score} / 100
               </span>
               {emergency.primary_emergency_category && (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200">
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-sm font-semibold text-slate-700 border border-slate-200">
                   {emergency.primary_emergency_category}
                 </span>
               )}
@@ -67,7 +67,7 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
                 ? "Immediate Emergency Medical Evaluation Required"
                 : "Urgent Medical Attention Advised"}
             </h3>
-            <p className="mt-1 text-xs text-rose-900/90 sm:text-sm font-medium">
+            <p className="mt-1 text-base text-rose-900/90 sm:text-base font-medium">
               {emergency.triage_summary}
             </p>
           </div>
@@ -77,12 +77,12 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
         <div className="flex flex-col sm:items-end gap-1.5">
           <a
             href="tel:112"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-rose-600/30 transition hover:bg-rose-700 active:scale-95"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-base font-black text-white shadow-lg shadow-rose-600/30 transition hover:bg-rose-700 active:scale-95"
           >
             <PhoneCall className="h-5 w-5 animate-bounce" />
             CALL EMERGENCY (112 / 911 / 108)
           </a>
-          <span className="text-[11px] font-semibold text-rose-800 text-center sm:text-right">
+          <span className="text-sm font-semibold text-rose-800 text-center sm:text-right">
             Do NOT drive yourself — Call an Ambulance
           </span>
         </div>
@@ -91,7 +91,7 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
       {/* Red Flags Identified */}
       {emergency.red_flags.length > 0 && (
         <div className="mt-5 space-y-3">
-          <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-900">
+          <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-rose-900">
             <ShieldAlert className="h-4 w-4 text-rose-600" />
             Detected Life-Threatening Red Flags ({emergency.red_flags.length})
           </h4>
@@ -102,15 +102,15 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
                 className="rounded-xl border border-rose-200 bg-white/90 p-3.5 shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-rose-900">{flag.title}</span>
-                  <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-800">
+                  <span className="text-base font-bold text-rose-900">{flag.title}</span>
+                  <span className="rounded bg-rose-100 px-2 py-0.5 text-sm font-bold uppercase text-rose-800">
                     {flag.category}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-700 font-medium leading-relaxed">
+                <p className="mt-1 text-base text-slate-700 font-medium leading-relaxed">
                   {flag.clinical_rationale}
                 </p>
-                <div className="mt-2.5 rounded-lg bg-rose-50 border border-rose-100 p-2 text-[11px] font-semibold text-rose-900">
+                <div className="mt-2.5 rounded-lg bg-rose-50 border border-rose-100 p-2 text-sm font-semibold text-rose-900">
                   <span className="font-bold text-rose-950">Action: </span>
                   {flag.action_required}
                 </div>
@@ -122,7 +122,7 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
 
       {/* Vital Sign Warnings */}
       {emergency.vital_warnings.length > 0 && (
-        <div className="mt-4 rounded-xl border border-rose-300 bg-rose-100/60 p-3.5 text-xs text-rose-950">
+        <div className="mt-4 rounded-xl border border-rose-300 bg-rose-100/60 p-3.5 text-base text-rose-950">
           <div className="flex items-center gap-2 font-bold mb-1">
             <HeartPulse className="h-4 w-4 text-rose-700" />
             Abnormal Vital Sign Warnings:
@@ -140,7 +140,7 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
       {/* Immediate Safety and First-Aid Actions */}
       {emergency.immediate_actions.length > 0 && (
         <div className="mt-5 rounded-xl border border-rose-200 bg-white/95 p-4 shadow-xs">
-          <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">
+          <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-900 mb-2.5">
             <Ambulance className="h-4 w-4 text-rose-600" />
             Immediate Life-Safety & First-Aid Instructions
           </h4>
@@ -148,9 +148,9 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
             {emergency.immediate_actions.map((action, i) => (
               <div
                 key={i}
-                className="flex items-start gap-2.5 rounded-lg bg-slate-50 border border-slate-100 p-2.5 text-xs text-slate-800 font-medium"
+                className="flex items-start gap-2.5 rounded-lg bg-slate-50 border border-slate-100 p-2.5 text-base text-slate-800 font-medium"
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-[11px] font-bold text-rose-800">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-sm font-bold text-rose-800">
                   {i + 1}
                 </span>
                 <span>{action}</span>
@@ -161,7 +161,7 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
       )}
 
       {/* Recommended Destination */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-900/5 px-4 py-3 text-xs font-semibold text-rose-950">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-900/5 px-4 py-3 text-base font-semibold text-rose-950">
         <div className="flex items-center gap-2">
           <ArrowRight className="h-4 w-4 text-rose-600 shrink-0" />
           <span>
@@ -172,7 +172,7 @@ export const EmergencyAlertBanner: React.FC<Props> = ({ emergency, onDismiss }) 
         {onDismiss && (
           <button
             onClick={onDismiss}
-            className="text-xs font-bold text-slate-500 hover:text-slate-800 underline"
+            className="text-sm font-bold text-slate-500 hover:text-slate-800 underline"
           >
             Acknowledge & Close
           </button>
