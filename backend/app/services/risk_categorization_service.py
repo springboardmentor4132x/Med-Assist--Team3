@@ -255,6 +255,8 @@ def save_categorized_assessment(
             "medical_history": medical_history,
             "disease_prediction": request.disease_prediction or {},
             "risk_category": response.risk_category,
+            "risk_method": response.health_risk_calculation.get("method"),
+            "brfss_reference_sha256": response.health_risk_calculation.get("population_context", {}).get("source_sha256"),
         },
     )
     db.add(record)

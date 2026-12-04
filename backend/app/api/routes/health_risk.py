@@ -1,13 +1,15 @@
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user
 from app.models import HealthRiskAssessment, User
 from app.services.health_risk_service import calculate_health_risk
 from app.services.medical_history_service import get_or_initialize_history
+from app.services.brfss_service import load_brfss_reference
 
 router = APIRouter(
     prefix="/health-risk",
@@ -15,9 +17,20 @@ router = APIRouter(
 )
 
 
+class HealthRiskRequest(BaseModel):
+    symptoms: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]] = Field(min_length=1, max_length=40)
+    disease_prediction: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.get("/reference/brfss")
+def get_population_reference():
+    """Public survey reference data; no personal health records are exposed."""
+    return load_brfss_reference()
+
+
 @router.post("/calculate")
 def calculate_risk(
-    request: dict[str, Any],
+    request: HealthRiskRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -35,9 +48,9 @@ def calculate_risk(
     }
 
     result = calculate_health_risk(
-        submission={"symptoms": request.get("symptoms", [])},
+        submission={"symptoms": request.symptoms},
         medical_history=medical_history,
-        disease_prediction=request.get("disease_prediction", {}),
+        disease_prediction=request.disease_prediction,
     )
 
     assessment = HealthRiskAssessment(
@@ -46,9 +59,11 @@ def calculate_risk(
         status=result["status"],
         contributing_factors=result["contributing_factors"],
         input_context={
-            "symptoms": request.get("symptoms", []),
+            "symptoms": request.symptoms,
             "medical_history": medical_history,
-            "disease_prediction": request.get("disease_prediction", {}),
+            "disease_prediction": request.disease_prediction,
+            "risk_method": result["method"],
+            "brfss_reference_sha256": result["population_context"]["source_sha256"],
         },
     )
 

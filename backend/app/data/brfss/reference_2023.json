@@ -1,0 +1,82 @@
+{
+  "source": "CDC BRFSS Prevalence & Trends",
+  "source_url": "https://data.cdc.gov/Behavioral-Risk-Factors/Behavioral-Risk-Factor-Surveillance-System-BRFSS-P/dttw-5yxu",
+  "query_url": "https://data.cdc.gov/resource/dttw-5yxu.json?%24where=year%3D%272023%27+AND+locationabbr%3D%27US%27+AND+break_out%3D%27Overall%27&%24limit=1000&%24order=questionid%2Cresponseid",
+  "source_sha256": "11b3904ecd71b7616e84de5b0777840badcbc5c3f29b977a34a6fa8ed4a6c57a",
+  "retrieved_at": "2026-12-04T12:04:31.497572+00:00",
+  "year": 2023,
+  "geography": "United States (state/territory median summary)",
+  "population": "Surveyed U.S. adults aged 18 and older; not a local patient reference range",
+  "statistic": "State/territory median prevalence, not an individual probability or a weighted national estimate",
+  "license": "ODbL-1.0 (as listed by data.gov)",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "use": "Descriptive population context only; never used as patient risk weights",
+  "indicators": {
+    "current_smoking": {
+      "topic": "Current Smoker Status",
+      "question": "Adults who are current smokers (variable calculated from one or more BRFSS questions)",
+      "question_id": "_RFSMOK3",
+      "response": "Yes",
+      "percent": 12.1,
+      "states_in_summary": 52,
+      "confidence_limit_low": null,
+      "confidence_limit_high": null,
+      "source_footnote": "** Median value reported with no confidence intervals."
+    },
+    "physical_inactivity": {
+      "topic": "Exercise",
+      "question": "During the past month, did you participate in any physical activities? (variable calculated from one or more BRFSS questions)",
+      "question_id": "_TOTINDA",
+      "response": "No",
+      "percent": 24.5,
+      "states_in_summary": 52,
+      "confidence_limit_low": null,
+      "confidence_limit_high": null,
+      "source_footnote": "** Median value reported with no confidence intervals."
+    },
+    "heavy_drinking": {
+      "topic": "Heavy Drinking",
+      "question": "Heavy drinkers (adult men having more than 14 drinks per week and adult women having more than 7 drinks per week) (variable calculated from one or more BRFSS questions)",
+      "question_id": "_RFDRHV8",
+      "response": "Meet criteria for heavy drinking",
+      "percent": 6.1,
+      "states_in_summary": 52,
+      "confidence_limit_low": null,
+      "confidence_limit_high": null,
+      "source_footnote": "** Median value reported with no confidence intervals."
+    },
+    "diabetes": {
+      "topic": "Diabetes",
+      "question": "Have you ever been told by a doctor that you have diabetes?",
+      "question_id": "DIABETE4",
+      "response": "Yes",
+      "percent": 11.8,
+      "states_in_summary": 52,
+      "confidence_limit_low": null,
+      "confidence_limit_high": null,
+      "source_footnote": "** Median value reported with no confidence intervals."
+    },
+    "hypertension": {
+      "topic": "High Blood Pressure",
+      "question": "Adults who have been told they have high blood pressure (variable calculated from one or more BRFSS questions)",
+      "question_id": "_RFHYPE6",
+      "response": "Yes",
+      "percent": 34.0,
+      "states_in_summary": 52,
+      "confidence_limit_low": null,
+      "confidence_limit_high": null,
+      "source_footnote": "** Median value reported with no confidence intervals."
+    },
+    "current_asthma": {
+      "topic": "Asthma",
+      "question": "Adults who have been told they currently have asthma (variable calculated from one or more BRFSS questions)",
+      "question_id": "_CASTHM1",
+      "response": "Yes",
+      "percent": 10.2,
+      "states_in_summary": 52,
+      "confidence_limit_low": null,
+      "confidence_limit_high": null,
+      "source_footnote": "** Median value reported with no confidence intervals."
+    }
+  }
+}
