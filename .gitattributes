@@ -1,0 +1,4 @@
+# Preserve checksum-verified data identically on Windows and Linux checkouts.
+backend/app/data/kaggle/*.csv text eol=lf
+backend/app/data/kaggle/*.json text eol=lf
+*.joblib binary

@@ -1,5 +1,7 @@
 {
-  "selected_model": "Random Forest",
+  "schema_version": 2,
+  "selected_model": "Multinomial Naive Bayes",
+  "sklearn_version": "1.9.1",
   "total_features": 132,
   "total_classes": 41,
   "classes": [
@@ -21,7 +23,7 @@
     "Fungal infection",
     "GERD",
     "Gastroenteritis",
-    "Heart attack",
+    "Heart Attack",
     "Hepatitis A",
     "Hepatitis B",
     "Hepatitis C",
@@ -42,49 +44,378 @@
     "Psoriasis",
     "Tuberculosis",
     "Typhoid",
-    "Urinary tract infection",
+    "Urinary Tract Infection",
     "Varicose veins"
   ],
-  "metrics": {
-    "accuracy": 1.0,
-    "precision_weighted": 1.0,
-    "recall_weighted": 1.0,
-    "f1_weighted": 1.0,
-    "f1_macro": 1.0
+  "trained_timestamp": "2026-12-04T12:00:42.100754+00:00",
+  "data_source": {
+    "dataset": "Disease Prediction Using Machine Learning",
+    "publisher": "KAUSHIL268",
+    "source_url": "https://www.kaggle.com/datasets/kaushil268/disease-prediction-using-machine-learning",
+    "download_url": "https://www.kaggle.com/api/v1/datasets/download/kaushil268/disease-prediction-using-machine-learning?datasetVersionNumber=1",
+    "version": 1,
+    "archive_sha256": "b78d66edfe9e30b6b11e919d2a6b322db73b9c17c2c4ca3b14bf6c43b287c415",
+    "license": "ODbL-1.0 database / DbCL-1.0 contents",
+    "license_urls": [
+      "https://opendatacommons.org/licenses/odbl/1-0/",
+      "https://opendatacommons.org/licenses/dbcl/1-0/"
+    ],
+    "data_kind": "secondary template-based educational benchmark; no verified patient cohort",
+    "source_training_rows": 4920,
+    "unique_feature_patterns": 304,
+    "supplied_test_rows": 42,
+    "supplied_test_overlap_with_source_training": 41,
+    "supplied_test_used_for_evaluation": false,
+    "split": {
+      "training": 182,
+      "validation": 61,
+      "testing": 61,
+      "method": "deduplicate binary feature patterns, then stratified 60/20/20 split",
+      "seeds": [
+        42,
+        43
+      ]
+    },
+    "severity_source": {
+      "publisher": "Pranay Patil (itachi9604)",
+      "url": "https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset",
+      "version": 2,
+      "archive_sha256": "327bd46217bbeeafc30c8b0e1670fff620205fd1f15df210cf607055d9493efd",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "clinical_validation": false
+    },
+    "processed_sha256": {
+      "Training.csv": "a7477a1f91da8ee56431fc29c1cf9e79fbe70d8a51f178015e37ed0ca81101ae",
+      "Validation.csv": "350bc70a7ec74972f7e5a480a042e3eb271fc996e2a045fd7c679af6b660f5d8",
+      "Testing.csv": "243865ffa90173bc1ddd470994eb6f35841dd1080ee3f7ce0e0791725684997d",
+      "Symptom-severity.csv": "cb5a84b5ebde81bb18738b7e7733bcbc5abdc667b4376893fb1774d8c444bc8d",
+      "disease_symptoms.json": "767f2e3d000565b2fac897ec0900efee7ef29c5c7dbd94b9fabcbaefe5487929"
+    }
   },
-  "all_model_benchmarks": {
+  "training_rows": 182,
+  "validation_rows": 61,
+  "test_rows": 61,
+  "cross_partition_feature_overlap": 0,
+  "selection_partition": "validation",
+  "selection_metric": "macro F1, then log loss",
+  "calibration": {
+    "method": "sigmoid",
+    "folds": 3,
+    "fit_partition": "training only"
+  },
+  "validation_benchmarks": {
     "Random Forest": {
       "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1_score": 1.0,
-      "train_time_sec": 1.3034,
-      "inference_time_ms": 27.989
+      "precision_weighted": 1.0,
+      "recall_weighted": 1.0,
+      "f1_weighted": 1.0,
+      "f1_macro": 1.0,
+      "log_loss": 0.6978319991467243,
+      "multiclass_brier_score": 0.25882996671758457
     },
     "Decision Tree": {
-      "accuracy": 0.4634,
-      "precision": 0.4239,
-      "recall": 0.4634,
-      "f1_score": 0.429,
-      "train_time_sec": 0.0902,
-      "inference_time_ms": 2.062
+      "accuracy": 0.8524590163934426,
+      "precision_weighted": 0.8510928961748635,
+      "recall_weighted": 0.8524590163934426,
+      "f1_weighted": 0.8333333333333333,
+      "f1_macro": 0.78130081300813,
+      "log_loss": 1.5227511927036554,
+      "multiclass_brier_score": 0.5389635491107935
     },
     "Multinomial Naive Bayes": {
       "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1_score": 1.0,
-      "train_time_sec": 0.7212,
-      "inference_time_ms": 11.428
+      "precision_weighted": 1.0,
+      "recall_weighted": 1.0,
+      "f1_weighted": 1.0,
+      "f1_macro": 1.0,
+      "log_loss": 0.6764769854594938,
+      "multiclass_brier_score": 0.24717597073883144
     },
-    "Support Vector Machine (Calibrated)": {
+    "Linear SVM": {
       "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1_score": 1.0,
-      "train_time_sec": 2.4678,
-      "inference_time_ms": 43.448
+      "precision_weighted": 1.0,
+      "recall_weighted": 1.0,
+      "f1_weighted": 1.0,
+      "f1_macro": 1.0,
+      "log_loss": 0.7149572881733788,
+      "multiclass_brier_score": 0.26777077827002466
     }
   },
-  "trained_timestamp": "2026-11-23T13:34:29Z"
+  "metrics": {
+    "accuracy": 0.9672131147540983,
+    "precision_weighted": 0.9672131147540983,
+    "recall_weighted": 0.9672131147540983,
+    "f1_weighted": 0.9617486338797814,
+    "f1_macro": 0.9593495934959348,
+    "log_loss": 0.7311861377988136,
+    "multiclass_brier_score": 0.2647535973647213
+  },
+  "test_classification_report": {
+    "(vertigo) Paroymsal  Positional Vertigo": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "AIDS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Acne": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Alcoholic hepatitis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Allergy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Arthritis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Bronchial Asthma": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Cervical spondylosis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Chicken pox": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Chronic cholestasis": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 2.0
+    },
+    "Common Cold": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Dengue": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Diabetes": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Dimorphic hemmorhoids(piles)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Drug Reaction": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Fungal infection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "GERD": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Gastroenteritis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Heart Attack": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Hepatitis A": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Hepatitis B": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Hepatitis C": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1.0
+    },
+    "Hepatitis D": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1-score": 0.6666666666666666,
+      "support": 2.0
+    },
+    "Hepatitis E": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Hypertension": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Hyperthyroidism": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Hypoglycemia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Hypothyroidism": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Impetigo": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Jaundice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Malaria": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Migraine": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Osteoarthristis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Paralysis (brain hemorrhage)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Peptic Ulcer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Pneumonia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Psoriasis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Tuberculosis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Typhoid": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Urinary Tract Infection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Varicose veins": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "accuracy": 0.9672131147540983,
+    "macro avg": {
+      "precision": 0.9634146341463414,
+      "recall": 0.9634146341463414,
+      "f1-score": 0.9593495934959348,
+      "support": 61.0
+    },
+    "weighted avg": {
+      "precision": 0.9672131147540983,
+      "recall": 0.9672131147540983,
+      "f1-score": 0.9617486338797814,
+      "support": 61.0
+    }
+  },
+  "clinical_validation": false,
+  "limitations": "Small template-based educational benchmark. Distinct patterns are not independent patients. Scores do not establish clinical accuracy or an individual's disease probability.",
+  "artifact_sha256": {
+    "disease_model.joblib": "061e17f53fb420bbe8a552dd897ce801f68424a6840dcc67bef9f914bc07566d",
+    "feature_names.joblib": "edd2f9fcc7e9b92f053374510f7f74ff8b58167d3514290463a1c8ecf9fa7afd"
+  }
 }

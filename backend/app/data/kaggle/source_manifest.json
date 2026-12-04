@@ -1,0 +1,45 @@
+{
+  "dataset": "Disease Prediction Using Machine Learning",
+  "publisher": "KAUSHIL268",
+  "source_url": "https://www.kaggle.com/datasets/kaushil268/disease-prediction-using-machine-learning",
+  "download_url": "https://www.kaggle.com/api/v1/datasets/download/kaushil268/disease-prediction-using-machine-learning?datasetVersionNumber=1",
+  "version": 1,
+  "archive_sha256": "b78d66edfe9e30b6b11e919d2a6b322db73b9c17c2c4ca3b14bf6c43b287c415",
+  "license": "ODbL-1.0 database / DbCL-1.0 contents",
+  "license_urls": [
+    "https://opendatacommons.org/licenses/odbl/1-0/",
+    "https://opendatacommons.org/licenses/dbcl/1-0/"
+  ],
+  "data_kind": "secondary template-based educational benchmark; no verified patient cohort",
+  "source_training_rows": 4920,
+  "unique_feature_patterns": 304,
+  "supplied_test_rows": 42,
+  "supplied_test_overlap_with_source_training": 41,
+  "supplied_test_used_for_evaluation": false,
+  "split": {
+    "training": 182,
+    "validation": 61,
+    "testing": 61,
+    "method": "deduplicate binary feature patterns, then stratified 60/20/20 split",
+    "seeds": [
+      42,
+      43
+    ]
+  },
+  "severity_source": {
+    "publisher": "Pranay Patil (itachi9604)",
+    "url": "https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset",
+    "version": 2,
+    "archive_sha256": "327bd46217bbeeafc30c8b0e1670fff620205fd1f15df210cf607055d9493efd",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "clinical_validation": false
+  },
+  "processed_sha256": {
+    "Training.csv": "a7477a1f91da8ee56431fc29c1cf9e79fbe70d8a51f178015e37ed0ca81101ae",
+    "Validation.csv": "350bc70a7ec74972f7e5a480a042e3eb271fc996e2a045fd7c679af6b660f5d8",
+    "Testing.csv": "243865ffa90173bc1ddd470994eb6f35841dd1080ee3f7ce0e0791725684997d",
+    "Symptom-severity.csv": "cb5a84b5ebde81bb18738b7e7733bcbc5abdc667b4376893fb1774d8c444bc8d",
+    "disease_symptoms.json": "767f2e3d000565b2fac897ec0900efee7ef29c5c7dbd94b9fabcbaefe5487929"
+  }
+}

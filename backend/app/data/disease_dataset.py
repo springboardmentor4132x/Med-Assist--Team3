@@ -4,6 +4,8 @@ Based on the Kaggle 'Disease Prediction Using Symptoms' and 'Disease Symptoms & 
 datasets, mapped to MedAssist AI's standardized 130+ clinical symptoms catalog.
 """
 
+import json
+from pathlib import Path
 from typing import TypedDict
 
 
@@ -221,6 +223,49 @@ DISEASE_PROFILES: dict[str, DiseaseProfile] = {
 # Add standard case variations to match exact Kaggle dataset prognosis labels
 DISEASE_PROFILES["Heart attack"] = DISEASE_PROFILES["Heart Attack"]
 DISEASE_PROFILES["Urinary tract infection"] = DISEASE_PROFILES["Urinary Tract Infection"]
+
+# Complete metadata for the remaining published benchmark labels. Broad ICD
+# categories explain labels; they are not confirmed diagnoses. Urgency is an
+# educational rule; acute red flags are evaluated separately by the risk module.
+_ADDITIONAL_METADATA = {
+    "(vertigo) Paroymsal  Positional Vertigo": ("Benign Paroxysmal Positional Vertigo", "Vestibular", "H81.1", "moderate"),
+    "AIDS": ("HIV / AIDS", "Infectious", "B24", "high"),
+    "Acne": ("Acne", "Dermatological", "L70", "low"),
+    "Alcoholic hepatitis": ("Alcohol-Related Hepatitis", "Hepatic", "K70.1", "high"),
+    "Cervical spondylosis": ("Cervical Spondylosis", "Musculoskeletal", "M47", "moderate"),
+    "Chicken pox": ("Chickenpox", "Infectious", "B01", "moderate"),
+    "Chronic cholestasis": ("Chronic Cholestasis", "Hepatic", "K83.1", "high"),
+    "Dimorphic hemmorhoids(piles)": ("Haemorrhoids", "Gastrointestinal", "K64", "moderate"),
+    "Drug Reaction": ("Adverse Drug Reaction", "Immunological", "T88.7", "high"),
+    "Fungal infection": ("Fungal Infection", "Dermatological", "B49", "moderate"),
+    "Hepatitis A": ("Hepatitis A", "Hepatic", "B15", "high"),
+    "Hepatitis B": ("Hepatitis B", "Hepatic", "B16", "high"),
+    "Hepatitis C": ("Hepatitis C", "Hepatic", "B17.1", "high"),
+    "Hepatitis D": ("Hepatitis D", "Hepatic", "B17.0", "high"),
+    "Hepatitis E": ("Hepatitis E", "Hepatic", "B17.2", "high"),
+    "Hypoglycemia": ("Hypoglycaemia", "Endocrine", "E16.2", "high"),
+    "Impetigo": ("Impetigo", "Dermatological", "L01", "moderate"),
+    "Osteoarthristis": ("Osteoarthritis", "Musculoskeletal", "M19", "moderate"),
+    "Paralysis (brain hemorrhage)": ("Suspected Haemorrhagic Stroke", "Neurological", "I61", "emergency"),
+    "Psoriasis": ("Psoriasis", "Dermatological", "L40", "moderate"),
+    "Varicose veins": ("Varicose Veins", "Vascular", "I83", "moderate"),
+}
+
+_catalog_path = Path(__file__).resolve().parent / "kaggle" / "disease_symptoms.json"
+_benchmark_symptoms: dict[str, list[str]] = json.loads(_catalog_path.read_text(encoding="utf-8")) if _catalog_path.exists() else {}
+for _label, (_name, _category, _icd10, _urgency) in _ADDITIONAL_METADATA.items():
+    _symptoms = _benchmark_symptoms.get(_label, [])
+    DISEASE_PROFILES[_label] = {
+        "name": _name, "category": _category, "icd10": _icd10,
+        "description": f"{_name} is a label in the educational symptom benchmark. Clinical confirmation is required.",
+        "urgency_level": _urgency,
+        "primary_symptoms": _symptoms[:3], "secondary_symptoms": _symptoms[3:],
+    }
+for _label, _symptoms in _benchmark_symptoms.items():
+    if _label in DISEASE_PROFILES:
+        _profile = DISEASE_PROFILES[_label]
+        _known = set(_profile["primary_symptoms"] + _profile["secondary_symptoms"])
+        _profile["secondary_symptoms"] += [s for s in _symptoms if s not in _known]
 
 # Master list of all unique symptoms involved across the disease models
 ALL_DISEASE_SYMPTOMS: list[str] = sorted(
