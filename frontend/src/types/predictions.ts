@@ -62,6 +62,8 @@ export interface DifferentialDiagnosisResponse {
 }
 
 export interface PredictionConfidenceDetails {
+  score_kind: "symptom_alignment_heuristic";
+  clinical_validation: false;
   confidence_score: number;
   confidence_percent: number;
   confidence_level: ConfidenceTier;
@@ -73,6 +75,12 @@ export interface PredictionConfidenceDetails {
 }
 
 export interface ComprehensivePredictionResponse {
+  model_information: {
+    model: string;
+    clinical_validation: false;
+    evaluation: string;
+    limitations: string;
+  };
   classification: DiseaseClassificationResponse;
   probabilities: DiseaseProbabilityItem[];
   differential_diagnoses: DifferentialCandidate[];

@@ -101,6 +101,24 @@ export const RiskAssessmentCard: React.FC<Props> = ({ risk }) => {
         </div>
       </div>
 
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+        <p className="font-semibold">Educational risk index - not a disease probability</p>
+        <p className="mt-1">{health_risk_calculation.message}</p>
+      </div>
+
+      {health_risk_calculation.population_context?.indicators.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+          <p className="font-semibold">CDC BRFSS population context ({health_risk_calculation.population_context.year})</p>
+          <p className="mt-1">{health_risk_calculation.population_context.statistic}. These values do not change your risk score.</p>
+          <ul className="mt-2 list-disc space-y-1 pl-4">
+            {health_risk_calculation.population_context.indicators.map((item) => (
+              <li key={item.id}>{item.topic} ({item.response}): {item.percent}%</li>
+            ))}
+          </ul>
+          <a className="mt-2 inline-block underline" href={health_risk_calculation.population_context.source_url} target="_blank" rel="noreferrer">Source: CDC BRFSS</a>
+        </div>
+      )}
+
       {/* Escalation Notice if Triggered */}
       {risk.escalation_triggered && risk.escalation_reason && (
         <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-900">

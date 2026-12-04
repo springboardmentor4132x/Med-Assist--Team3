@@ -2,6 +2,18 @@
 
 Repository for **Team 3** implementing the **MedAssist AI** platform.
 
+## Integrated Modules 1-5
+
+The `development` branch includes user management, symptom analysis, disease prediction, risk assessment, and healthcare/preventive/lifestyle/follow-up recommendations. This is an educational prototype; clinical accuracy has not been established.
+
+- Symptom models use an attributed, versioned public benchmark with duplicate-free training/validation/test partitions. Model selection uses validation data, and probability calibration fits within training only. See [model evaluation](backend/app/ml/MODEL_EVALUATION.md).
+- Every supported model class has disease metadata. Missing or changed model artifacts return HTTP 503 rather than silently training on generated records.
+- Risk assessments include a bundled CDC BRFSS population reference. Survey medians remain separate from the provisional patient index. See [risk method](backend/app/ml/RISK_EVALUATION.md).
+- The symptom page reports partial failures, retains independent successful results, and skips recommendations when prediction or risk results are unavailable. Authenticated risk and recommendation requests use token refresh.
+- Dataset attribution, licenses, checksums and rebuild commands are documented in [data sources](backend/app/data/DATA_SOURCES.md).
+
+The following section describes the original authentication feature branch.
+
 ## Branch Scope: `feature/login` (Person 2 — Login & Authentication)
 
 Implements the **User Management & API Security Layer** defined in the MedAssist AI architecture:
