@@ -86,7 +86,7 @@ def prepare_data(archive: bytes, severity_archive: bytes, output_dir: Path = DAT
     for disease, records in source_train.groupby("prognosis"):
         means = records.drop(columns="prognosis").mean().sort_values(ascending=False)
         catalog[disease] = [str(name) for name, value in means.items() if value > 0]
-    (output_dir / "disease_symptoms.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+    (output_dir / "disease_symptoms.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8", newline="\n")
     with ZipFile(io.BytesIO(severity_archive)) as zipped:
         name = next(name for name in zipped.namelist() if name.lower().endswith("symptom-severity.csv"))
         severity_bytes = zipped.read(name)
@@ -111,7 +111,7 @@ def prepare_data(archive: bytes, severity_archive: bytes, output_dir: Path = DAT
         "severity_source": {"publisher": "Pranay Patil (itachi9604)", "url": "https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset", "version": 2, "archive_sha256": sha256(severity_archive), "license": "CC-BY-SA-4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "clinical_validation": False},
         "processed_sha256": {name: sha256((output_dir / name).read_bytes()) for name in ["Training.csv", "Validation.csv", "Testing.csv", "Symptom-severity.csv", "disease_symptoms.json"]},
     }
-    (output_dir / "source_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (output_dir / "source_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 
