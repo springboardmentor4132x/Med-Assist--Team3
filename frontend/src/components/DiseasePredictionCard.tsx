@@ -78,6 +78,12 @@ export const DiseasePredictionCard: React.FC<Props> = ({ prediction }) => {
 
   return (
     <div className="space-y-5 rounded-2xl border border-teal-300 bg-white p-6 shadow-md sm:p-7">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+        <p className="font-semibold">Educational prediction - clinical accuracy has not been established</p>
+        <p className="mt-1">{prediction.model_information?.limitations ?? "These scores come from a small symptom benchmark, not a clinically validated patient model."}</p>
+        <p className="mt-1">The alignment score describes symptom matching. It is not the chance that a diagnosis is correct.</p>
+      </div>
+
       {/* Header Banner: Module 3 AI Disease Prediction */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-center gap-3">
@@ -121,7 +127,7 @@ export const DiseasePredictionCard: React.FC<Props> = ({ prediction }) => {
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="text-sm font-bold">
-                  Prediction Confidence: {confidence.confidence_level} ({confidence.confidence_percent}%)
+                  Symptom Alignment: {confidence.confidence_level} ({confidence.confidence_percent}/100)
                 </h4>
                 {confidence.ambiguity_flag && (
                   <span className="inline-flex items-center gap-1 rounded-md bg-amber-200/70 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
@@ -139,7 +145,7 @@ export const DiseasePredictionCard: React.FC<Props> = ({ prediction }) => {
           <div className="w-full sm:w-44 shrink-0">
             <div className="flex justify-between text-[11px] font-semibold mb-1">
               <span>Model Certainty</span>
-              <span>{confidence.confidence_percent}%</span>
+              <span>{confidence.confidence_percent}/100</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
@@ -159,7 +165,7 @@ export const DiseasePredictionCard: React.FC<Props> = ({ prediction }) => {
             Symptom Coverage: {Math.round(confidence.symptom_coverage * 100)}%
           </span>
           <span className="rounded-md bg-white/80 px-2.5 py-1 font-semibold text-slate-700 border border-slate-200/60">
-            Hallmark Pathognomonic Match: {confidence.hallmark_symptoms_present} key symptom(s)
+            Primary Profile Matches: {confidence.hallmark_symptoms_present} key symptom(s)
           </span>
         </div>
       </div>
@@ -176,11 +182,11 @@ export const DiseasePredictionCard: React.FC<Props> = ({ prediction }) => {
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-teal-700" />
             <h3 className="text-sm font-bold text-slate-900">
-              Calibrated Probability Score Distribution
+              Benchmark Model Score Distribution
             </h3>
           </div>
           <span className="text-[11px] text-slate-400 font-medium">
-            Posteriors generated across candidate conditions
+            Scores across supported benchmark labels
           </span>
         </div>
 
@@ -219,7 +225,7 @@ export const DiseasePredictionCard: React.FC<Props> = ({ prediction }) => {
                   className={`h-full rounded-full transition-all duration-500 ${
                     index === 0 ? "bg-teal-600" : "bg-slate-400"
                   }`}
-                  style={{ width: `${Math.max(4, item.probability_percent)}%` }}
+                  style={{ width: `${item.probability_percent}%` }}
                 />
               </div>
             </div>

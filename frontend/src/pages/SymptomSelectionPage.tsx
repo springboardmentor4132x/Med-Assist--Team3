@@ -24,11 +24,8 @@ import { TreatmentRecommendationCard } from "../components/TreatmentRecommendati
 import {
   fetchMySymptomAssessments,
   fetchSymptomsCatalog,
-  submitSelectedSymptoms,
 } from "../services/symptoms";
-import { fetchComprehensivePrediction } from "../services/predictions";
-import { evaluateUnifiedRisk } from "../services/risk";
-import { fetchComprehensiveRecommendations } from "../services/recommendations";
+import { runAssessment, type AssessmentIssue } from "../services/assessment";
 import type { ComprehensivePredictionResponse } from "../types/predictions";
 import type { EmergencyAssessmentResponse, VitalSignsInput } from "../types/emergency";
 import type { RiskCategorizationResponse } from "../types/risk";
@@ -74,6 +71,7 @@ export function SymptomSelectionPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [assessmentIssues, setAssessmentIssues] = useState<AssessmentIssue[]>([]);
   const [assessment, setAssessment] =
     useState<IntegratedSymptomAssessmentResponse | null>(null);
   const [diseasePrediction, setDiseasePrediction] =
@@ -227,8 +225,12 @@ export function SymptomSelectionPage() {
     try {
       setSubmitting(true);
       setError("");
-
-      const symptomIds = selected.map((s) => s.symptom_id);
+      setAssessmentIssues([]);
+      setAssessment(null);
+      setDiseasePrediction(null);
+      setRiskAssessment(null);
+      setRecommendations(null);
+      setEmergencyAssessment(null);
 
       const parsedVitals: VitalSignsInput = {};
       if (vitalsInput.heart_rate.trim()) parsedVitals.heart_rate = Number(vitalsInput.heart_rate);
@@ -238,43 +240,14 @@ export function SymptomSelectionPage() {
       if (vitalsInput.temperature.trim()) parsedVitals.temperature = Number(vitalsInput.temperature);
       const hasVitals = Object.keys(parsedVitals).length > 0;
 
-      const [assessmentRes, predictionRes] = await Promise.all([
-        submitSelectedSymptoms(selected),
-        fetchComprehensivePrediction(symptomIds).catch(() => null),
-      ]);
-
-      const riskRes = await evaluateUnifiedRisk({
-        symptoms: selected.map((s) => ({
-          symptom_id: s.symptom_id,
-          severity: s.severity,
-          duration_days: s.duration_days,
-        })),
-        ...(hasVitals ? { vitals: parsedVitals } : {}),
-        ...(predictionRes
-          ? {
-              disease_prediction: {
-                predicted_disease: predictionRes.classification.predicted_disease,
-                urgency_level: predictionRes.classification.urgency_level,
-                confidence_percent: predictionRes.confidence.confidence_percent,
-              },
-            }
-          : {}),
-      }).catch(() => null);
-
-      const recRes = await fetchComprehensiveRecommendations({
-        predicted_disease: predictionRes?.classification.predicted_disease,
-        disease_category: predictionRes?.classification.category,
-        symptoms: symptomIds,
-        risk_category: riskRes?.risk_category ?? "Moderate",
-        severity_grade: riskRes?.severity_evaluation.severity_grade,
-      }).catch(() => null);
-
-      setAssessment(assessmentRes);
-      setDiseasePrediction(predictionRes);
-      setRiskAssessment(riskRes);
-      setRecommendations(recRes);
-      setEmergencyAssessment(riskRes?.emergency_assessment ?? null);
-      setHistoryList((prev) => [assessmentRes, ...prev]);
+      const result = await runAssessment(selected, hasVitals ? parsedVitals : undefined);
+      setAssessment(result.assessment);
+      setDiseasePrediction(result.prediction);
+      setRiskAssessment(result.risk);
+      setRecommendations(result.recommendations);
+      setAssessmentIssues(result.issues);
+      setEmergencyAssessment(result.risk?.emergency_assessment ?? null);
+      if (result.assessment) setHistoryList((prev) => [result.assessment!, ...prev]);
 
       window.requestAnimationFrame(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -341,6 +314,18 @@ export function SymptomSelectionPage() {
             >
               <X className="h-4 w-4" />
             </button>
+          </div>
+        )}
+
+        {assessmentIssues.length > 0 && (
+          <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <p className="font-semibold">Assessment incomplete</p>
+            <p className="mt-1">Some results are unavailable. Review the messages below and try the assessment again.</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {assessmentIssues.map((issue) => (
+                <li key={issue.stage}><strong>{issue.stage}:</strong> {issue.message}</li>
+              ))}
+            </ul>
           </div>
         )}
 

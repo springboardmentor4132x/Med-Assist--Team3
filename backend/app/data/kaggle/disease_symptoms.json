@@ -1,0 +1,405 @@
+{
+  "(vertigo) Paroymsal  Positional Vertigo": [
+    "unsteadiness",
+    "headache",
+    "nausea",
+    "vomiting",
+    "loss_of_balance",
+    "spinning_movements"
+  ],
+  "AIDS": [
+    "high_fever",
+    "extra_marital_contacts",
+    "muscle_wasting",
+    "patches_in_throat"
+  ],
+  "Acne": [
+    "skin_rash",
+    "scurring",
+    "blackheads",
+    "pus_filled_pimples"
+  ],
+  "Alcoholic hepatitis": [
+    "abdominal_pain",
+    "swelling_of_stomach",
+    "yellowish_skin",
+    "vomiting",
+    "fluid_overload.1",
+    "distention_of_abdomen",
+    "history_of_alcohol_consumption"
+  ],
+  "Allergy": [
+    "continuous_sneezing",
+    "watering_from_eyes",
+    "chills",
+    "shivering"
+  ],
+  "Arthritis": [
+    "painful_walking",
+    "stiff_neck",
+    "swelling_joints",
+    "movement_stiffness",
+    "muscle_weakness"
+  ],
+  "Bronchial Asthma": [
+    "mucoid_sputum",
+    "family_history",
+    "breathlessness",
+    "high_fever",
+    "fatigue",
+    "cough"
+  ],
+  "Cervical spondylosis": [
+    "neck_pain",
+    "loss_of_balance",
+    "dizziness",
+    "weakness_in_limbs",
+    "back_pain"
+  ],
+  "Chicken pox": [
+    "red_spots_over_body",
+    "malaise",
+    "itching",
+    "skin_rash",
+    "lethargy",
+    "swelled_lymph_nodes",
+    "high_fever",
+    "fatigue",
+    "headache",
+    "loss_of_appetite",
+    "mild_fever"
+  ],
+  "Chronic cholestasis": [
+    "itching",
+    "yellowish_skin",
+    "nausea",
+    "vomiting",
+    "yellowing_of_eyes",
+    "abdominal_pain",
+    "loss_of_appetite"
+  ],
+  "Common Cold": [
+    "congestion",
+    "runny_nose",
+    "redness_of_eyes",
+    "chest_pain",
+    "loss_of_smell",
+    "sinus_pressure",
+    "throat_irritation",
+    "muscle_pain",
+    "phlegm",
+    "fatigue",
+    "malaise",
+    "continuous_sneezing",
+    "headache",
+    "swelled_lymph_nodes",
+    "cough",
+    "high_fever",
+    "chills"
+  ],
+  "Dengue": [
+    "pain_behind_the_eyes",
+    "loss_of_appetite",
+    "headache",
+    "nausea",
+    "back_pain",
+    "malaise",
+    "fatigue",
+    "skin_rash",
+    "vomiting",
+    "joint_pain",
+    "high_fever",
+    "chills",
+    "muscle_pain",
+    "red_spots_over_body"
+  ],
+  "Diabetes": [
+    "increased_appetite",
+    "polyuria",
+    "fatigue",
+    "weight_loss",
+    "obesity",
+    "excessive_hunger",
+    "lethargy",
+    "restlessness",
+    "irregular_sugar_level",
+    "blurred_and_distorted_vision"
+  ],
+  "Dimorphic hemmorhoids(piles)": [
+    "pain_in_anal_region",
+    "bloody_stool",
+    "irritation_in_anus",
+    "pain_during_bowel_movements",
+    "constipation"
+  ],
+  "Drug Reaction": [
+    "itching",
+    "skin_rash",
+    "burning_micturition",
+    "stomach_pain",
+    "spotting_urination"
+  ],
+  "Fungal infection": [
+    "itching",
+    "skin_rash",
+    "nodal_skin_eruptions",
+    "dischromic_patches"
+  ],
+  "GERD": [
+    "cough",
+    "chest_pain",
+    "stomach_pain",
+    "ulcers_on_tongue",
+    "acidity",
+    "vomiting"
+  ],
+  "Gastroenteritis": [
+    "diarrhoea",
+    "sunken_eyes",
+    "vomiting",
+    "dehydration"
+  ],
+  "Heart Attack": [
+    "chest_pain",
+    "breathlessness",
+    "vomiting",
+    "sweating"
+  ],
+  "Hepatitis A": [
+    "yellowing_of_eyes",
+    "muscle_pain",
+    "mild_fever",
+    "joint_pain",
+    "diarrhoea",
+    "abdominal_pain",
+    "yellowish_skin",
+    "vomiting",
+    "loss_of_appetite",
+    "nausea",
+    "dark_urine"
+  ],
+  "Hepatitis B": [
+    "receiving_blood_transfusion",
+    "receiving_unsterile_injections",
+    "yellowing_of_eyes",
+    "malaise",
+    "abdominal_pain",
+    "lethargy",
+    "yellowish_skin",
+    "itching",
+    "dark_urine",
+    "yellow_urine",
+    "fatigue",
+    "loss_of_appetite"
+  ],
+  "Hepatitis C": [
+    "loss_of_appetite",
+    "yellowish_skin",
+    "nausea",
+    "fatigue",
+    "family_history",
+    "yellowing_of_eyes"
+  ],
+  "Hepatitis D": [
+    "yellowish_skin",
+    "fatigue",
+    "vomiting",
+    "joint_pain",
+    "yellowing_of_eyes",
+    "nausea",
+    "dark_urine",
+    "abdominal_pain",
+    "loss_of_appetite"
+  ],
+  "Hepatitis E": [
+    "stomach_bleeding",
+    "yellowing_of_eyes",
+    "abdominal_pain",
+    "loss_of_appetite",
+    "coma",
+    "acute_liver_failure",
+    "dark_urine",
+    "vomiting",
+    "high_fever",
+    "nausea",
+    "yellowish_skin",
+    "joint_pain",
+    "fatigue"
+  ],
+  "Hypertension": [
+    "loss_of_balance",
+    "lack_of_concentration",
+    "dizziness",
+    "headache",
+    "chest_pain"
+  ],
+  "Hyperthyroidism": [
+    "abnormal_menstruation",
+    "muscle_weakness",
+    "irritability",
+    "weight_loss",
+    "excessive_hunger",
+    "diarrhoea",
+    "fast_heart_rate",
+    "restlessness",
+    "sweating",
+    "mood_swings",
+    "fatigue"
+  ],
+  "Hypoglycemia": [
+    "excessive_hunger",
+    "slurred_speech",
+    "irritability",
+    "palpitations",
+    "nausea",
+    "sweating",
+    "blurred_and_distorted_vision",
+    "drying_and_tingling_lips",
+    "vomiting",
+    "fatigue",
+    "anxiety",
+    "headache"
+  ],
+  "Hypothyroidism": [
+    "depression",
+    "abnormal_menstruation",
+    "swollen_extremeties",
+    "irritability",
+    "brittle_nails",
+    "enlarged_thyroid",
+    "weight_gain",
+    "lethargy",
+    "dizziness",
+    "puffy_face_and_eyes",
+    "cold_hands_and_feets",
+    "mood_swings",
+    "fatigue"
+  ],
+  "Impetigo": [
+    "skin_rash",
+    "red_sore_around_nose",
+    "blister",
+    "yellow_crust_ooze",
+    "high_fever"
+  ],
+  "Jaundice": [
+    "itching",
+    "weight_loss",
+    "fatigue",
+    "vomiting",
+    "dark_urine",
+    "yellowish_skin",
+    "abdominal_pain",
+    "high_fever"
+  ],
+  "Malaria": [
+    "muscle_pain",
+    "vomiting",
+    "chills",
+    "nausea",
+    "sweating",
+    "headache",
+    "high_fever",
+    "diarrhoea"
+  ],
+  "Migraine": [
+    "blurred_and_distorted_vision",
+    "headache",
+    "indigestion",
+    "acidity",
+    "visual_disturbances",
+    "depression",
+    "stiff_neck",
+    "excessive_hunger",
+    "irritability"
+  ],
+  "Osteoarthristis": [
+    "knee_pain",
+    "swelling_joints",
+    "neck_pain",
+    "joint_pain",
+    "painful_walking",
+    "hip_joint_pain"
+  ],
+  "Paralysis (brain hemorrhage)": [
+    "altered_sensorium",
+    "headache",
+    "vomiting",
+    "weakness_of_one_body_side"
+  ],
+  "Peptic Ulcer": [
+    "passage_of_gases",
+    "internal_itching",
+    "abdominal_pain",
+    "vomiting",
+    "indigestion",
+    "loss_of_appetite"
+  ],
+  "Pneumonia": [
+    "chest_pain",
+    "rusty_sputum",
+    "fast_heart_rate",
+    "chills",
+    "phlegm",
+    "malaise",
+    "high_fever",
+    "fatigue",
+    "sweating",
+    "cough",
+    "breathlessness"
+  ],
+  "Psoriasis": [
+    "skin_rash",
+    "small_dents_in_nails",
+    "silver_like_dusting",
+    "joint_pain",
+    "skin_peeling",
+    "inflammatory_nails"
+  ],
+  "Tuberculosis": [
+    "phlegm",
+    "chest_pain",
+    "malaise",
+    "loss_of_appetite",
+    "swelled_lymph_nodes",
+    "yellowing_of_eyes",
+    "mild_fever",
+    "blood_in_sputum",
+    "sweating",
+    "cough",
+    "weight_loss",
+    "vomiting",
+    "breathlessness",
+    "fatigue",
+    "high_fever",
+    "chills"
+  ],
+  "Typhoid": [
+    "fatigue",
+    "high_fever",
+    "chills",
+    "vomiting",
+    "diarrhoea",
+    "toxic_look_(typhos)",
+    "belly_pain",
+    "abdominal_pain",
+    "headache",
+    "nausea",
+    "constipation"
+  ],
+  "Urinary Tract Infection": [
+    "bladder_discomfort",
+    "continuous_feel_of_urine",
+    "burning_micturition",
+    "foul_smell_of_urine"
+  ],
+  "Varicose veins": [
+    "cramps",
+    "bruising",
+    "obesity",
+    "fatigue",
+    "prominent_veins_on_calf",
+    "swollen_legs",
+    "swollen_blood_vessels"
+  ]
+}

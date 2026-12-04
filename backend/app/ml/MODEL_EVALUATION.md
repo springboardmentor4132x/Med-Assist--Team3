@@ -1,54 +1,34 @@
-# MedAssist AI — Module 3: Disease Prediction Machine Learning Evaluation Report
+# Disease prediction benchmark evaluation
 
-## 1. Executive Summary
-As specified in **Module 3 (Disease Prediction)** of the MedAssist AI curriculum, we developed and trained multi-class supervised learning models to classify patient symptoms into clinical disease conditions and generate posterior probability scores.
+Educational benchmark evaluation; clinical validation has not been performed.
 
-- **Primary Training Dataset**: Kaggle *Disease Prediction Using Symptoms* / *Disease Symptoms and Patient Profile Dataset* (`Training.csv`).
-- **Feature Dimension**: 132 standardized clinical symptom binary indicators ($0/1$).
-- **Disease Classes Evaluated**: 41 clinical conditions.
-- **Winning Model Selected**: **Random Forest** (100.00% Accuracy, 100.00% Weighted F1).
+Source: [Disease Prediction Using Machine Learning](https://www.kaggle.com/datasets/kaushil268/disease-prediction-using-machine-learning), version 1. License and checksums: ../data/kaggle/source_manifest.json.
 
----
+The supplied upstream test file overlaps its training data and is excluded from evaluation. Source records are deduplicated by symptom feature pattern before a reproducible stratified 60/20/20 split. Conflicting labels, duplicates, cross-partition overlap, and changed source checksums cause training to fail.
 
-## 2. Multi-Model Benchmark Comparison Table
+Training: 182 unique patterns. Validation: 61. Test: 61. Classes: 41. Cross-partition overlap: 0.
 
-| Algorithm | Test Accuracy | Weighted Precision | Weighted Recall | Weighted F1-Score | Training Time | Inference Latency |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Random Forest ⭐ (Selected)** | 100.00% | 100.00% | 100.00% | 100.00% | 1.3034s | 27.989ms |
-| **Decision Tree** | 46.34% | 42.39% | 46.34% | 42.90% | 0.0902s | 2.062ms |
-| **Multinomial Naive Bayes** | 100.00% | 100.00% | 100.00% | 100.00% | 0.7212s | 11.428ms |
-| **Support Vector Machine (Calibrated)** | 100.00% | 100.00% | 100.00% | 100.00% | 2.4678s | 43.448ms |
+Each candidate uses sigmoid calibration with 3-fold cross-validation within training only. Selection uses validation macro F1, then log loss. The selected model is never refitted on validation or test data.
 
----
+| Model | Validation accuracy | Macro F1 | Log loss |
+|---|---:|---:|---:|
+| Random Forest | 1.0000 | 1.0000 | 0.6978 |
+| Decision Tree | 0.8525 | 0.7813 | 1.5228 |
+| Multinomial Naive Bayes | 1.0000 | 1.0000 | 0.6765 |
+| Linear SVM | 1.0000 | 1.0000 | 0.7150 |
 
-## 3. Analysis & Algorithm Justification
+Selected: **Multinomial Naive Bayes**. Held-out test metrics:
 
-1. **Random Forest Classifier**:
-   - Outperforms single trees by constructing an ensemble of decorrelated decision trees, mitigating overfitting on sparse binary symptom combinations.
-   - Accurately captures non-linear symptom interactions (e.g., distinguishing respiratory viral infections from bacterial pneumonia).
-   - Generates reliable class probabilities via leaf vote distributions.
+- accuracy: 0.967213
+- precision_weighted: 0.967213
+- recall_weighted: 0.967213
+- f1_weighted: 0.961749
+- f1_macro: 0.959350
+- log_loss: 0.731186
+- multiclass_brier_score: 0.264754
 
-2. **Decision Tree Classifier**:
-   - Offers high clinical explainability and rapid decision boundaries, but is more sensitive to sample variance in multi-class disease splits.
+Per-class test support and precision/recall/F1 are recorded in artifacts/model_metadata.json. Small class support means high uncertainty even if benchmark accuracy is high. The previous unsupported 100% clinical-accuracy claim is withdrawn.
 
-3. **Multinomial Naive Bayes (`MultinomialNB`)**:
-   - Demonstrates strong performance on discrete binary feature vectors with Laplace smoothing ($lpha=0.5$).
-   - Extremely lightweight, providing instant posterior probabilities for real-time differential diagnosis.
+This secondary dataset describes disease templates, not a verified clinical cohort. No patient-level or external clinical validation is claimed. Probability calibration is measured only on this benchmark; the separate symptom-alignment confidence score is explicitly heuristic. Prospective clinical data, independent external evaluation, and clinician review remain necessary before medical use.
 
-4. **Support Vector Machine (Calibrated LinearSVC)**:
-   - High margin maximization across 132-dimensional symptom space, calibrated with Platt scaling / cross-validation to output true probability scores.
-
----
-
-## 4. Model Persistence & API Integration
-- The winning **Random Forest** model is serialized to `backend/app/ml/artifacts/disease_model.joblib`.
-- Feature column order is locked in `backend/app/ml/artifacts/feature_names.joblib`.
-- The FastAPI backend (`backend/app/services/disease_ml_service.py`) dynamically loads this saved artifact to serve all 4 Module 3 endpoints:
-  - `POST /api/v1/predictions/classify` (Disease Classification)
-  - `POST /api/v1/predictions/probabilities` (Probability Score Generation)
-  - `POST /api/v1/predictions/differential` (Multiple Disease Differential Diagnosis)
-  - `POST /api/v1/predictions/confidence` (Prediction Confidence Scoring)
-  - `POST /api/v1/predictions/comprehensive` (Unified Clinical Diagnostic Assessment)
-
----
-*Generated by MedAssist AI ML Training Pipeline on 2026-11-23 13:34:29 UTC.*
+Reproduce from backend: python -m app.data.prepare_disease_data, then python -m app.ml.train_and_evaluate.

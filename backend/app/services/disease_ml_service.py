@@ -1,141 +1,99 @@
-"""Machine Learning Disease Classification Service for Module 3 (Component 1).
-
-Implements multi-class clinical disease classification using calibrated scikit-learn models
-trained on standardized Kaggle clinical symptom distributions.
-"""
-
+"""Artifact-backed disease scoring for the educational symptom benchmark."""
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass
+import hashlib
+import json
 from pathlib import Path
-import random
 from typing import Any
 
 import joblib
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import Pipeline
+import sklearn
 
-from app.data.disease_dataset import ALL_DISEASE_SYMPTOMS, DISEASE_PROFILES, DiseaseProfile
+from app.data.disease_dataset import DISEASE_PROFILES, DiseaseProfile
 from app.services.symptom_service import resolve_symptom
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "ml" / "artifacts"
 MODEL_FILE = ARTIFACTS_DIR / "disease_model.joblib"
 FEATURES_FILE = ARTIFACTS_DIR / "feature_names.joblib"
 
-# Map clinical terminology and user aliases directly to the Kaggle 132-symptom feature space
-KAGGLE_SYMPTOM_ALIASES: dict[str, str] = {
-    "wheezing": "breathlessness",
-    "shortness_of_breath": "breathlessness",
-    "chest_tightness": "chest_pain",
-    "cold_sweats": "sweating",
-    "cold_sweat": "sweating",
-    "radiating_arm_pain": "chest_pain",
-    "fever": "high_fever",
-    "polydipsia": "polyuria",
-    "unexplained_weight_loss": "weight_loss",
-    "weight_gain": "weight_gain",
-    "unexplained_weight_gain": "weight_gain",
-    "increased_appetite": "excessive_hunger",
-    "cough_with_sputum": "phlegm",
-    "chronic_cough": "cough",
-    "diarrhea": "diarrhoea",
-    "burning_urination": "burning_micturition",
-    "frequent_urination": "polyuria",
-    "joint_stiffness": "movement_stiffness",
-    "limited_joint_movement": "movement_stiffness",
-    "yellowing_of_eyes": "yellowing_of_eyes",
-    "yellowing_of_skin": "yellowish_skin",
-    "acid_reflux": "acidity",
-    "heartburn": "acidity",
-    "throbbing_headache": "headache",
-    "photophobia": "blurred_and_distorted_vision",
-    "visual_aura": "visual_disturbances",
-    "tachycardia": "palpitations",
-    "loss_of_smell": "loss_of_smell",
-    "pelvic_pain": "bladder_discomfort",
-    "dark_urine": "dark_urine",
+KAGGLE_SYMPTOM_ALIASES = {
+    "wheezing": "breathlessness", "shortness_of_breath": "breathlessness",
+    "chest_tightness": "chest_pain", "cold_sweats": "sweating", "cold_sweat": "sweating",
+    "radiating_arm_pain": "chest_pain", "fever": "high_fever",
+    "unexplained_weight_loss": "weight_loss", "unexplained_weight_gain": "weight_gain",
+    "increased_appetite": "excessive_hunger", "cough_with_sputum": "phlegm", "chronic_cough": "cough",
+    "diarrhea": "diarrhoea", "burning_urination": "burning_micturition", "frequent_urination": "polyuria",
+    "joint_stiffness": "movement_stiffness", "limited_joint_movement": "movement_stiffness",
+    "yellowing_of_skin": "yellowish_skin", "acid_reflux": "acidity", "heartburn": "acidity",
+    "throbbing_headache": "headache", "photophobia": "blurred_and_distorted_vision",
+    "visual_aura": "visual_disturbances", "tachycardia": "palpitations", "pelvic_pain": "bladder_discomfort",
+    "sneezing": "continuous_sneezing", "nasal_congestion": "congestion",
+    "sore_throat": "throat_irritation", "watery_eyes": "watering_from_eyes",
+    "blurred_vision": "blurred_and_distorted_vision", "night_sweats": "sweating", "low_grade_fever": "mild_fever",
+    "spotting__urination": "spotting_urination", "foul_smell_of_urine": "foul_smell_of_urine",
+    "dischromic__patches": "dischromic_patches",
 }
 
 
 def get_disease_profile(d_name: str) -> DiseaseProfile | None:
-    """Retrieve disease profile handling exact and case-insensitive matches."""
-    if d_name in DISEASE_PROFILES:
-        return DISEASE_PROFILES[d_name]
-    for k, v in DISEASE_PROFILES.items():
-        if k.lower() == d_name.lower():
-            return v
-    return None
+    return next((profile for name, profile in DISEASE_PROFILES.items() if name.casefold() == d_name.strip().casefold()), None)
 
 
+class PredictionModelUnavailable(RuntimeError):
+    """A missing, stale or inconsistent model must not silently train synthetic data."""
+
+
+@dataclass
 class DiseaseClassificationResult:
-    """Structured result of a single disease classification prediction."""
-
-    def __init__(
-        self,
-        predicted_disease: str,
-        display_name: str,
-        category: str,
-        icd10: str,
-        urgency_level: str,
-        description: str,
-        matched_symptoms: list[str],
-        primary_symptoms_matched: list[str],
-        total_symptoms_evaluated: int,
-        match_ratio: float,
-    ):
-        self.predicted_disease = predicted_disease
-        self.display_name = display_name
-        self.category = category
-        self.icd10 = icd10
-        self.urgency_level = urgency_level
-        self.description = description
-        self.matched_symptoms = matched_symptoms
-        self.primary_symptoms_matched = primary_symptoms_matched
-        self.total_symptoms_evaluated = total_symptoms_evaluated
-        self.match_ratio = match_ratio
+    predicted_disease: str
+    display_name: str
+    category: str
+    icd10: str
+    urgency_level: str
+    description: str
+    matched_symptoms: list[str]
+    primary_symptoms_matched: list[str]
+    total_symptoms_evaluated: int
+    match_ratio: float
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "predicted_disease": self.predicted_disease,
-            "display_name": self.display_name,
-            "category": self.category,
-            "icd10": self.icd10,
-            "urgency_level": self.urgency_level,
-            "description": self.description,
-            "matched_symptoms": self.matched_symptoms,
-            "primary_symptoms_matched": self.primary_symptoms_matched,
-            "total_symptoms_evaluated": self.total_symptoms_evaluated,
-            "match_ratio": round(self.match_ratio, 4),
-        }
+        result = asdict(self)
+        result["match_ratio"] = round(self.match_ratio, 4)
+        return result
 
 
 class DiseaseMLClassifier:
-    """Singleton ML classifier for disease prediction."""
-
     _instance: DiseaseMLClassifier | None = None
 
-    def __init__(self) -> None:
-        self.feature_names: list[str] = list(ALL_DISEASE_SYMPTOMS)
-        self.classes: list[str] = sorted(list(DISEASE_PROFILES.keys()))
-        self.model: Any = None
-
-        if MODEL_FILE.exists() and FEATURES_FILE.exists():
-            try:
-                self.model = joblib.load(MODEL_FILE)
-                self.feature_names = joblib.load(FEATURES_FILE)
-            except Exception:
-                self.model = None
-
-        self.symptom_to_idx: dict[str, int] = {
-            s: i for i, s in enumerate(self.feature_names)
-        }
-        for s in ALL_DISEASE_SYMPTOMS:
-            if s not in self.symptom_to_idx:
-                self.symptom_to_idx[s] = len(self.feature_names)
-
-        if self.model is None:
-            self._train_model()
+    def __init__(self, artifacts_dir: Path = ARTIFACTS_DIR) -> None:
+        try:
+            self.metadata = json.loads((artifacts_dir / "model_metadata.json").read_text(encoding="utf-8"))
+            if self.metadata.get("schema_version") != 2:
+                raise ValueError("Model needs the current evaluation protocol")
+            if self.metadata.get("sklearn_version") != sklearn.__version__:
+                raise ValueError("Model and installed scikit-learn versions differ")
+            for filename in ("disease_model.joblib", "feature_names.joblib"):
+                expected = self.metadata["artifact_sha256"][filename]
+                if hashlib.sha256((artifacts_dir / filename).read_bytes()).hexdigest() != expected:
+                    raise ValueError("Model artifact checksum mismatch")
+            self.model = joblib.load(artifacts_dir / "disease_model.joblib")
+            self.feature_names = joblib.load(artifacts_dir / "feature_names.joblib")
+            self.classes = list(map(str, self.model.classes_))
+            if len(self.feature_names) != self.model.n_features_in_ or len(set(self.feature_names)) != len(self.feature_names):
+                raise ValueError("Model feature schema mismatch")
+            if self.classes != self.metadata["classes"]:
+                raise ValueError("Model disease schema mismatch")
+            for name in self.classes:
+                profile = get_disease_profile(name)
+                if not profile or not profile["primary_symptoms"] or not profile["category"] or profile["icd10"] == "R69":
+                    raise ValueError(f"Missing disease metadata: {name}")
+        except Exception as exc:
+            raise PredictionModelUnavailable(
+                "The prediction model is unavailable. Rebuild the verified dataset and model before retrying."
+            ) from exc
+        self.symptom_to_idx = {name: index for index, name in enumerate(self.feature_names)}
 
     @classmethod
     def get_instance(cls) -> DiseaseMLClassifier:
@@ -144,241 +102,81 @@ class DiseaseMLClassifier:
         return cls._instance
 
     def normalize_symptom(self, symptom_id: str) -> str:
-        """Resolve symptom aliases and standard formatting."""
         cleaned = symptom_id.strip().lower().replace(" ", "_").replace("-", "_")
         if cleaned in KAGGLE_SYMPTOM_ALIASES:
             return KAGGLE_SYMPTOM_ALIASES[cleaned]
         meta = resolve_symptom(symptom_id)
-        if meta:
-            target = meta.id.lower()
-            return KAGGLE_SYMPTOM_ALIASES.get(target, target)
-        return cleaned
+        target = meta.id.lower() if meta else cleaned
+        return KAGGLE_SYMPTOM_ALIASES.get(target, target)
+
+    def normalize_symptoms(self, symptoms: list[str]) -> list[str]:
+        return list(dict.fromkeys(self.normalize_symptom(s) for s in symptoms))
 
     def encode_symptoms(self, symptoms: list[str]) -> np.ndarray:
-        """Convert a list of symptoms into a binary feature vector."""
-        vec = np.zeros(len(self.feature_names), dtype=np.float32)
-        for sym in symptoms:
-            norm = self.normalize_symptom(sym)
-            if norm in self.symptom_to_idx:
-                idx = self.symptom_to_idx[norm]
-                if idx < len(self.feature_names):
-                    vec[idx] = 1.0
-        return vec
+        vector = np.zeros(len(self.feature_names), dtype=np.float32)
+        for symptom in self.normalize_symptoms(symptoms):
+            if symptom in self.symptom_to_idx:
+                vector[self.symptom_to_idx[symptom]] = 1.0
+        return vector
 
-    def _generate_synthetic_training_data(
-        self, samples_per_disease: int = 150
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Generate clinical variations for each disease based on Kaggle co-occurrences."""
-        random.seed(42)
-        np.random.seed(42)
+    def _candidate(self, name: str, probability: float, symptoms: list[str]) -> dict[str, Any]:
+        profile = get_disease_profile(name)
+        if not profile:
+            raise PredictionModelUnavailable("Disease metadata is unavailable for this model.")
+        primary = set(self.normalize_symptoms(profile["primary_symptoms"]))
+        known = primary | set(self.normalize_symptoms(profile["secondary_symptoms"]))
+        probability = round(float(probability), 4)
+        return {
+            "disease": name, "display_name": profile["name"], "category": profile["category"],
+            "icd10": profile["icd10"], "urgency_level": profile["urgency_level"],
+            "probability": probability, "probability_percent": round(probability * 100, 2),
+            "matched_symptoms": [s for s in symptoms if s in known],
+            "primary_symptoms_matched": [s for s in symptoms if s in primary],
+        }
 
-        x_data: list[list[float]] = []
-        y_data: list[str] = []
-
-        num_features = len(ALL_DISEASE_SYMPTOMS)
-
-        for disease_name, profile in DISEASE_PROFILES.items():
-            primaries = profile["primary_symptoms"]
-            secondaries = profile["secondary_symptoms"]
-
-            for _ in range(samples_per_disease):
-                feature_vec = [0.0] * num_features
-
-                # Primary symptoms appear in 80% - 100% of samples
-                for p_sym in primaries:
-                    if p_sym in self.symptom_to_idx and random.random() < 0.90:
-                        feature_vec[self.symptom_to_idx[p_sym]] = 1.0
-
-                # Secondary symptoms appear in 30% - 70% of samples
-                for s_sym in secondaries:
-                    if s_sym in self.symptom_to_idx and random.random() < 0.50:
-                        feature_vec[self.symptom_to_idx[s_sym]] = 1.0
-
-                # Ensure at least 2 primary symptoms are active per sample
-                if sum(feature_vec) == 0 and primaries:
-                    for p in primaries[:2]:
-                        if p in self.symptom_to_idx:
-                            feature_vec[self.symptom_to_idx[p]] = 1.0
-
-                x_data.append(feature_vec)
-                y_data.append(disease_name)
-
-        return np.array(x_data, dtype=np.float32), np.array(y_data)
-
-    def _train_model(self) -> None:
-        """Train Naive Bayes / Random Forest multi-class disease model."""
-        X, y = self._generate_synthetic_training_data()
-        clf = MultinomialNB(alpha=0.5)
-        clf.fit(X, y)
-        self.model = clf
+    def predict_probabilities(self, symptoms: list[str], top_n: int = 5) -> dict[str, Any]:
+        if not symptoms:
+            raise ValueError("At least one symptom must be provided.")
+        normalized = self.normalize_symptoms(symptoms)
+        vector = self.encode_symptoms(normalized)
+        if not np.any(vector):
+            fallback = {
+                "disease": "Undetermined Non-Specific Presentation", "display_name": "Undetermined / Non-Specific Clinical Presentation",
+                "category": "General", "icd10": "R69", "urgency_level": "low",
+                "probability": 0.0, "probability_percent": 0.0,
+                "matched_symptoms": [], "primary_symptoms_matched": [],
+            }
+            candidates = [fallback]
+        else:
+            probabilities = self.model.predict_proba(vector.reshape(1, -1))[0]
+            ranked = np.argsort(probabilities)[::-1][:max(1, min(top_n, len(self.classes)))]
+            candidates = [self._candidate(self.classes[i], probabilities[i], normalized) for i in ranked]
+        return {
+            "top_prediction": candidates[0], "probabilities": candidates,
+            "total_conditions_evaluated": len(self.classes), "evaluated_symptoms": normalized,
+            "dominant_category": candidates[0]["category"],
+        }
 
     def classify(self, symptoms: list[str]) -> DiseaseClassificationResult:
-        """Classify a list of patient symptoms into the most likely clinical condition."""
-        if not symptoms:
-            raise ValueError("At least one symptom must be provided for disease classification.")
-
-        normalized = [self.normalize_symptom(s) for s in symptoms]
-        vec = self.encode_symptoms(normalized)
-
-        if np.sum(vec) == 0:
-            # None of the provided symptoms mapped to our disease dataset
-            return DiseaseClassificationResult(
-                predicted_disease="Undetermined Non-Specific Presentation",
-                display_name="Undetermined / Non-Specific Clinical Presentation",
-                category="General",
-                icd10="R69",
-                urgency_level="low",
-                description="The reported symptoms are broad or unmapped to standard multi-class disease profiles.",
-                matched_symptoms=[],
-                primary_symptoms_matched=[],
-                total_symptoms_evaluated=len(symptoms),
-                match_ratio=0.0,
-            )
-
-        if self.model is None:
-            self._train_model()
-
-        assert self.model is not None
-        pred_disease = str(self.model.predict(vec.reshape(1, -1))[0])
-        profile = get_disease_profile(pred_disease)
-
-        if not profile:
-            display_name = pred_disease
-            category = "General"
-            icd10 = "R69"
-            urgency = "moderate"
-            description = "Clinical disease classification."
-            matched_p = []
-            matched = []
-        else:
-            display_name = profile["name"]
-            category = profile["category"]
-            icd10 = profile["icd10"]
-            urgency = profile["urgency_level"]
-            description = profile["description"]
-            all_known = set(profile["primary_symptoms"] + profile["secondary_symptoms"])
-            matched = [s for s in normalized if s in all_known]
-            matched_p = [s for s in normalized if s in set(profile["primary_symptoms"])]
-
-        ratio = len(matched) / max(1, len(normalized))
-
+        result = self.predict_probabilities(symptoms, top_n=1)
+        top = result["top_prediction"]
+        profile = get_disease_profile(top["disease"])
+        count = len(result["evaluated_symptoms"])
         return DiseaseClassificationResult(
-            predicted_disease=pred_disease,
-            display_name=display_name,
-            category=category,
-            icd10=icd10,
-            urgency_level=urgency,
-            description=description,
-            matched_symptoms=matched,
-            primary_symptoms_matched=matched_p,
-            total_symptoms_evaluated=len(symptoms),
-            match_ratio=ratio,
+            predicted_disease=top["disease"], display_name=top["display_name"], category=top["category"],
+            icd10=top["icd10"], urgency_level=top["urgency_level"],
+            description=profile["description"] if profile else "No reported symptoms map to the benchmark.",
+            matched_symptoms=top["matched_symptoms"], primary_symptoms_matched=top["primary_symptoms_matched"],
+            total_symptoms_evaluated=count, match_ratio=len(top["matched_symptoms"]) / max(1, count),
         )
-
-    def predict_probabilities(
-        self, symptoms: list[str], top_n: int = 5
-    ) -> dict[str, Any]:
-        """Generate calibrated probability scores across all candidate diseases (Module 3 Component 2)."""
-        if not symptoms:
-            raise ValueError("At least one symptom must be provided for probability scoring.")
-
-        normalized = [self.normalize_symptom(s) for s in symptoms]
-        vec = self.encode_symptoms(normalized)
-
-        if self.model is None:
-            self._train_model()
-
-        assert self.model is not None
-
-        if np.sum(vec) == 0:
-            fallback_item = {
-                "disease": "Undetermined Non-Specific Presentation",
-                "display_name": "Undetermined / Non-Specific Clinical Presentation",
-                "category": "General",
-                "icd10": "R69",
-                "urgency_level": "low",
-                "probability": 1.0,
-                "probability_percent": 100.0,
-                "matched_symptoms": [],
-                "primary_symptoms_matched": [],
-            }
-            return {
-                "top_prediction": fallback_item,
-                "probabilities": [fallback_item],
-                "total_conditions_evaluated": len(self.classes),
-                "evaluated_symptoms": normalized,
-                "dominant_category": "General",
-            }
-
-        probs = self.model.predict_proba(vec.reshape(1, -1))[0]
-        classes = self.model.classes_
-
-        ranked_indices = np.argsort(probs)[::-1]
-
-        probability_items: list[dict[str, Any]] = []
-        category_counts: dict[str, int] = {}
-
-        for idx in ranked_indices[:top_n]:
-            d_name = str(classes[idx])
-            raw_prob = float(probs[idx])
-            profile = get_disease_profile(d_name)
-
-            if profile:
-                display_name = profile["name"]
-                category = profile["category"]
-                icd10 = profile["icd10"]
-                urgency = profile["urgency_level"]
-                all_known = set(profile["primary_symptoms"] + profile["secondary_symptoms"])
-                matched = [s for s in normalized if s in all_known]
-                matched_p = [s for s in normalized if s in set(profile["primary_symptoms"])]
-            else:
-                display_name = d_name
-                category = "General"
-                icd10 = "R69"
-                urgency = "moderate"
-                matched = []
-                matched_p = []
-
-            category_counts[category] = category_counts.get(category, 0) + 1
-
-            probability_items.append({
-                "disease": d_name,
-                "display_name": display_name,
-                "category": category,
-                "icd10": icd10,
-                "urgency_level": urgency,
-                "probability": round(raw_prob, 4),
-                "probability_percent": round(raw_prob * 100.0, 2),
-                "matched_symptoms": matched,
-                "primary_symptoms_matched": matched_p,
-            })
-
-        top_pred = probability_items[0]
-        dominant_cat = (
-            top_pred["category"]
-            if top_pred["category"] != "General"
-            else (max(category_counts.items(), key=lambda x: x[1])[0] if category_counts else "General")
-        )
-
-        return {
-            "top_prediction": top_pred,
-            "probabilities": probability_items,
-            "total_conditions_evaluated": len(classes),
-            "evaluated_symptoms": normalized,
-            "dominant_category": dominant_cat,
-        }
 
 
 def classify_patient_symptoms(symptoms: list[str]) -> DiseaseClassificationResult:
-    """Convenience helper to classify symptoms using the singleton classifier."""
-    classifier = DiseaseMLClassifier.get_instance()
-    return classifier.classify(symptoms)
+    return DiseaseMLClassifier.get_instance().classify(symptoms)
 
 
 def predict_disease_probabilities(symptoms: list[str], top_n: int = 5) -> dict[str, Any]:
-    """Convenience helper to predict probability distributions across candidate diseases."""
-    classifier = DiseaseMLClassifier.get_instance()
-    return classifier.predict_probabilities(symptoms, top_n=top_n)
+    return DiseaseMLClassifier.get_instance().predict_probabilities(symptoms, top_n=top_n)
 
 
 DIAGNOSTIC_TESTS_MAP: dict[str, list[str]] = {
@@ -523,7 +321,8 @@ def predict_differential_diagnoses(symptoms: list[str], top_n: int = 5) -> dict[
         profile = get_disease_profile(d_name)
         urgency = item["urgency_level"]
 
-        if URGENCY_RANK.get(urgency, 1) > max_urgency_score:
+        # A low-scoring differential must not declare an emergency on its own.
+        if item["probability"] >= 0.15 and len(item["matched_symptoms"]) >= 2 and URGENCY_RANK.get(urgency, 1) > max_urgency_score:
             max_urgency_score = URGENCY_RANK.get(urgency, 1)
             highest_urgency = urgency
 
@@ -596,8 +395,10 @@ def compute_prediction_confidence(symptoms: list[str]) -> dict[str, Any]:
 
     if not candidates or candidates[0]["disease"] == "Undetermined Non-Specific Presentation":
         return {
-            "confidence_score": 0.10,
-            "confidence_percent": 10.0,
+            "score_kind": "symptom_alignment_heuristic",
+            "clinical_validation": False,
+            "confidence_score": 0.0,
+            "confidence_percent": 0.0,
             "confidence_level": "Low",
             "margin_of_separation": 0.0,
             "symptom_coverage": 0.0,
@@ -616,43 +417,47 @@ def compute_prediction_confidence(symptoms: list[str]) -> dict[str, Any]:
     p2 = top_2["probability"] if top_2 else 0.0
     margin = max(0.0, p1 - p2)
 
-    total_symptoms = max(1, len(symptoms))
+    total_symptoms = max(1, len(prob_res["evaluated_symptoms"]))
     matched_symptoms_count = len(top_1["matched_symptoms"])
     symptom_coverage = min(1.0, matched_symptoms_count / total_symptoms)
 
     hallmarks_count = len(top_1["primary_symptoms_matched"])
     hallmark_factor = 1.0 if hallmarks_count >= 3 else (0.75 if hallmarks_count == 2 else (0.50 if hallmarks_count == 1 else 0.20))
 
-    # Scale relative to 41-class multi-class baseline (where random prior is ~2.44%)
-    scaled_p1 = float(np.clip(p1 * 3.5, 0.0, 1.0))
-    scaled_margin = float(np.clip(margin * 4.0, 0.0, 1.0))
+    # Bounded educational alignment heuristic. Do not inflate model probabilities.
+    scaled_p1 = float(np.clip(p1, 0.0, 1.0))
+    scaled_margin = float(np.clip(margin, 0.0, 1.0))
     raw_confidence = (0.35 * scaled_p1) + (0.25 * scaled_margin) + (0.25 * symptom_coverage) + (0.15 * hallmark_factor)
-    confidence_score = float(np.clip(raw_confidence, 0.05, 0.99))
+    confidence_score = float(np.clip(raw_confidence, 0.0, 0.99))
+    if total_symptoms < 2 or symptom_coverage < 0.5:
+        confidence_score = min(confidence_score, 0.35)
     confidence_percent = round(confidence_score * 100.0, 2)
 
-    ambiguity_flag = margin < 0.15
+    ambiguity_flag = margin < 0.15 or total_symptoms < 2 or symptom_coverage < 0.5
 
     if confidence_score >= 0.65:
         confidence_level = "High"
         recommendation = (
-            f"High diagnostic confidence ({confidence_percent}%): Presentation strongly aligns with {top_1['display_name']} "
+            f"High symptom alignment ({confidence_percent}/100): Presentation aligns with {top_1['display_name']} "
             f"with {hallmarks_count} hallmark symptom(s) confirmed and a decisive margin over alternative differentials."
         )
     elif confidence_score >= 0.40:
         confidence_level = "Moderate"
         alt_name = top_2['display_name'] if top_2 else 'alternative conditions'
         recommendation = (
-            f"Moderate diagnostic confidence ({confidence_percent}%): {top_1['display_name']} is the leading candidate, "
+            f"Moderate symptom alignment ({confidence_percent}/100): {top_1['display_name']} is the leading candidate, "
             f"but symptom overlap with {alt_name} warrants confirmatory clinical testing."
         )
     else:
         confidence_level = "Low"
         recommendation = (
-            f"Low diagnostic confidence ({confidence_percent}%): Diagnostic ambiguity detected. "
+            f"Low symptom alignment ({confidence_percent}/100): Diagnostic ambiguity detected. "
             f"Multiple conditions remain plausible. An expanded history, physical examination, and lab panel are indicated."
         )
 
     return {
+        "score_kind": "symptom_alignment_heuristic",
+        "clinical_validation": False,
         "confidence_score": round(confidence_score, 4),
         "confidence_percent": confidence_percent,
         "confidence_level": confidence_level,
@@ -660,7 +465,7 @@ def compute_prediction_confidence(symptoms: list[str]) -> dict[str, Any]:
         "symptom_coverage": round(symptom_coverage, 4),
         "hallmark_symptoms_present": hallmarks_count,
         "ambiguity_flag": ambiguity_flag,
-        "clinical_recommendation": recommendation,
+        "clinical_recommendation": recommendation + " Diagnostic confidence has not been clinically validated. This is a heuristic alignment score, not a measured chance that the diagnosis is correct.",
     }
 
 
@@ -686,4 +491,10 @@ def predict_comprehensive_assessment(symptoms: list[str]) -> dict[str, Any]:
         "confidence": conf_res,
         "triage_urgency": diff_res["highest_urgency"],
         "clinical_summary": summary,
+        "model_information": {
+            "model": classifier.metadata["selected_model"],
+            "clinical_validation": False,
+            "evaluation": "Held-out educational benchmark; no duplicate feature patterns across partitions.",
+            "limitations": classifier.metadata["limitations"],
+        },
     }

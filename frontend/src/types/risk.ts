@@ -50,6 +50,17 @@ export interface HealthRiskFactorItem {
 }
 
 export interface HealthRiskCalculationResult {
+  method: string;
+  clinical_validation: false;
+  population_context: {
+    source: string;
+    source_url: string;
+    year: number;
+    geography: string;
+    statistic: string;
+    use: string;
+    indicators: Array<{ id: string; topic: string; response: string; percent: number; source_footnote: string }>;
+  };
   status: string;
   risk_score: number;
   risk_category: string;

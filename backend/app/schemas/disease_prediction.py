@@ -91,7 +91,10 @@ class DifferentialDiagnosisResponse(BaseModel):
 
 
 class PredictionConfidenceDetails(BaseModel):
-    """Calibrated prediction confidence scoring metric (Module 3 Component 4)."""
+    """Heuristic symptom alignment; this is not a calibrated clinical confidence."""
+
+    score_kind: str = "symptom_alignment_heuristic"
+    clinical_validation: bool = False
 
     confidence_score: float = Field(..., description="Normalized confidence coefficient between 0.0 and 1.0.")
     confidence_percent: float = Field(..., description="Confidence expressed as a percentage (0.0% - 100.0%).")
@@ -124,3 +127,4 @@ class ComprehensivePredictionResponse(BaseModel):
     confidence: PredictionConfidenceDetails = Field(..., description="Component 4: Prediction confidence scoring.")
     triage_urgency: str = Field(..., description="Overall triage urgency level.")
     clinical_summary: str = Field(..., description="Clinical executive summary synthesizing all diagnostic evidence.")
+    model_information: dict = Field(default_factory=dict)

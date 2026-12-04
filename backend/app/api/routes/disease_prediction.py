@@ -11,6 +11,7 @@ from app.schemas.disease_prediction import (
     PredictionConfidenceDetails,
 )
 from app.services.disease_ml_service import (
+    PredictionModelUnavailable,
     classify_patient_symptoms,
     compute_prediction_confidence,
     predict_comprehensive_assessment,
@@ -38,6 +39,8 @@ def classify_disease(payload: DiseaseClassificationRequest) -> DiseaseClassifica
     try:
         result = classify_patient_symptoms(payload.symptoms)
         return DiseaseClassificationResponse(**result.to_dict())
+    except PredictionModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -62,6 +65,8 @@ def get_disease_probabilities(payload: DiseaseClassificationRequest) -> DiseaseP
     try:
         result = predict_disease_probabilities(payload.symptoms)
         return DiseaseProbabilityResponse(**result)
+    except PredictionModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -86,6 +91,8 @@ def get_differential_diagnosis(payload: DiseaseClassificationRequest) -> Differe
     try:
         result = predict_differential_diagnoses(payload.symptoms)
         return DifferentialDiagnosisResponse(**result)
+    except PredictionModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -110,6 +117,8 @@ def get_prediction_confidence(payload: DiseaseClassificationRequest) -> Predicti
     try:
         result = compute_prediction_confidence(payload.symptoms)
         return PredictionConfidenceDetails(**result)
+    except PredictionModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -134,6 +143,8 @@ def get_comprehensive_prediction(payload: DiseaseClassificationRequest) -> Compr
     try:
         result = predict_comprehensive_assessment(payload.symptoms)
         return ComprehensivePredictionResponse(**result)
+    except PredictionModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
