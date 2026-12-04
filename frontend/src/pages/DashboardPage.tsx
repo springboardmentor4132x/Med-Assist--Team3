@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowRight,
   ClipboardList,
   Clock,
   HeartPulse,
@@ -73,27 +72,26 @@ export function DashboardPage() {
         <section className="relative overflow-hidden rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-900 via-teal-800 to-cyan-900 p-6 text-white shadow-sm sm:p-8">
           <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-400/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-400/20 px-3 py-1 text-sm font-semibold uppercase tracking-wider text-teal-200">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {user.role.toUpperCase()} PORTAL
               </span>
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
                 Welcome back, {user.full_name}
               </h1>
-              <p className="mt-2 max-w-2xl text-xs text-teal-100/90 sm:text-sm">
+              <p className="mt-2 max-w-2xl text-base text-teal-100/90 sm:text-base">
                 {isPatient
-                  ? "Evaluate current symptoms with AI correlation screening, track your medical history, and manage your health profile."
-                  : "Access clinical symptom analysis tools, look up authorized patient medical records, and manage your professional profile."}
+                  ? "Check symptoms, keep your health history up to date, and find the next step in your care."
+                  : "Review symptoms, find authorized patient records, and manage your professional profile."}
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate("/symptoms")}
-              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-teal-900 shadow-sm transition hover:bg-teal-50 sm:self-center"
+              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-50 sm:self-center"
             >
               <HeartPulse className="h-4 w-4 text-teal-700" />
-              New Symptom Check
-              <ArrowRight className="h-3.5 w-3.5" />
+              Check symptoms
             </button>
           </div>
         </section>
@@ -106,55 +104,53 @@ export function DashboardPage() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                 <HeartPulse className="h-6 w-6" />
               </div>
-              <h2 className="mt-4 text-base font-bold text-slate-900">Symptom Checker</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Select symptoms, validate clinical terms, screen for emergency red flags, and run AI co-occurrence correlation analysis.
+              <h2 className="mt-4 text-base font-bold text-slate-900">Check your symptoms</h2>
+              <p className="mt-1.5 text-base leading-relaxed text-slate-500">
+                Tell us what you’re feeling, add how long it has lasted, and review possible causes and care guidance.
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate("/symptoms")}
-              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-800"
+              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
             >
-              Start Symptom Check
-              <ArrowRight className="h-3.5 w-3.5" />
+              Start a check
             </button>
           </div>
 
-          {/* Action 2: Medical History / Patient Records (Role-Adapted) */}
+          {/* Action 2: Your health history / Patient Records (Role-Adapted) */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-teal-500 hover:shadow-md">
             <div>
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
                 <ClipboardList className="h-6 w-6" />
               </div>
               <h2 className="mt-4 text-base font-bold text-slate-900">
-                {isPatient ? "Medical History" : "Patient Records Lookup"}
+                {isPatient ? "Your health history" : "Find patient records"}
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+              <p className="mt-1.5 text-base leading-relaxed text-slate-500">
                 {isPatient
-                  ? "View and update your chronic conditions, active medications, allergies, surgeries, and lifestyle indicators."
+                  ? "Keep conditions, medicines, allergies, past procedures, and daily habits in one place."
                   : "Look up authorized patient medical histories including baseline conditions, active medications, and allergy alerts."}
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate(isPatient ? "/medical-history" : "/patient-history")}
-              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-800"
+              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-800"
             >
-              {isPatient ? "Manage Medical History" : "Lookup Patient Records"}
-              <ArrowRight className="h-3.5 w-3.5" />
+              {isPatient ? "Update health history" : "Find a patient"}
             </button>
           </div>
         </section>
 
         {/* Clinical Safety & Advisory Notice */}
-        <section className="rounded-2xl border border-teal-200/70 bg-teal-50/60 p-5 text-xs text-slate-700">
+        <section className="rounded-2xl border border-teal-200/70 bg-teal-50/60 p-5 text-base text-slate-700">
           <div className="flex items-start gap-3">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
               <Stethoscope className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900">Clinical Triage &amp; Assessment Guidelines</h3>
+              <h3 className="font-bold text-slate-900">When to get urgent help</h3>
               <p className="mt-1 leading-relaxed text-slate-600">
                 MedAssist AI provides preliminary symptom screening and risk stratification. If you or someone you are assisting is experiencing severe emergency symptoms (such as acute chest pressure, sudden numbness or paralysis, severe shortness of breath, or uncontrolled bleeding), please contact emergency medical services (911 / 112) immediately.
               </p>
@@ -168,24 +164,24 @@ export function DashboardPage() {
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-slate-900">Admin Security Activity</h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-base text-slate-500">
                   Recent administrative sign-ins and security events.
                 </p>
               </div>
-              <Clock className="h-4 w-4 text-slate-400" />
+              <Clock className="h-4 w-4 text-slate-500" />
             </div>
 
             {loadingLogs ? (
-              <div className="mt-5 py-6 text-center text-xs text-slate-400">
+              <div className="mt-5 py-6 text-center text-base text-slate-500">
                 Loading security activity…
               </div>
             ) : auditLogs.length === 0 ? (
-              <div className="mt-5 rounded-xl bg-slate-50 py-6 text-center text-xs text-slate-500">
+              <div className="mt-5 rounded-xl bg-slate-50 py-6 text-center text-base text-slate-500">
                 No recent security events recorded.
               </div>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-base">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500">
                       <th className="py-2 pr-4 font-semibold">Activity</th>
@@ -204,7 +200,7 @@ export function DashboardPage() {
                           </td>
                           <td className="py-2.5 pr-4">
                             <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-semibold ${
                                 log.success
                                   ? "bg-emerald-50 text-emerald-700"
                                   : "bg-rose-50 text-rose-700"
@@ -214,7 +210,7 @@ export function DashboardPage() {
                             </span>
                           </td>
                           <td className="py-2.5 pr-4 text-slate-600">{formatted.summary}</td>
-                          <td className="whitespace-nowrap py-2.5 text-slate-400">
+                          <td className="whitespace-nowrap py-2.5 text-slate-500">
                             {new Date(log.created_at).toLocaleString()}
                           </td>
                         </tr>

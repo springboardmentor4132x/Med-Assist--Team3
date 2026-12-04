@@ -100,7 +100,7 @@ export function RegisterPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-base text-rose-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span className="font-medium">{errorMessage}</span>
@@ -109,11 +109,11 @@ export function RegisterPage() {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label htmlFor="reg-name" className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label htmlFor="reg-name" className="mb-1.5 block text-sm font-semibold text-slate-700">
             Full Name
           </label>
           <div className="relative">
-            <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="reg-name"
               type="text"
@@ -125,7 +125,7 @@ export function RegisterPage() {
               }}
               placeholder="Dr. Meera Nair"
               aria-invalid={Boolean(fieldErrors.fullName)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.fullName
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -133,16 +133,16 @@ export function RegisterPage() {
             />
           </div>
           {fieldErrors.fullName && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.fullName}</p>
+            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.fullName}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reg-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label htmlFor="reg-email" className="mb-1.5 block text-sm font-semibold text-slate-700">
             Email Address
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="reg-email"
               type="email"
@@ -154,7 +154,7 @@ export function RegisterPage() {
               }}
               placeholder="name@hospital.org"
               aria-invalid={Boolean(fieldErrors.email)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.email
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -162,19 +162,20 @@ export function RegisterPage() {
             />
           </div>
           {fieldErrors.email && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.email}</p>
+            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.email}</p>
           )}
         </div>
 
         <div>
-          <span className="mb-1.5 block text-xs font-semibold text-slate-700">Account Role</span>
-          <div className="grid grid-cols-3 gap-2">
+          <span className="mb-1.5 block text-base font-semibold text-slate-700">Account Role</span>
+          <div className="grid gap-2 sm:grid-cols-3">
             {ROLE_OPTIONS.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 onClick={() => setRole(option.value)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                aria-pressed={role === option.value}
+                className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                   role === option.value
                     ? "border-teal-600 bg-teal-50 text-teal-800 ring-2 ring-teal-600/20"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
@@ -185,16 +186,16 @@ export function RegisterPage() {
             ))}
           </div>
           {activeRoleOption && (
-            <p className="mt-1.5 text-[11px] text-slate-500">{activeRoleOption.hint}</p>
+            <p className="mt-1.5 text-sm text-slate-500">{activeRoleOption.hint}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reg-password" className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label htmlFor="reg-password" className="mb-1.5 block text-sm font-semibold text-slate-700">
             Password
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="reg-password"
               type={showPassword ? "text" : "password"}
@@ -206,7 +207,7 @@ export function RegisterPage() {
               }}
               placeholder="Minimum 8 chars with a number"
               aria-invalid={Boolean(fieldErrors.password)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-10 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.password
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -216,33 +217,33 @@ export function RegisterPage() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-500 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <div className="mt-1.5 flex gap-3 text-[11px]">
-            <span className={hasMinLen ? "font-medium text-teal-700" : "text-slate-400"}>
+          <div className="mt-1.5 flex gap-3 text-sm">
+            <span className={hasMinLen ? "font-medium text-teal-700" : "text-slate-500"}>
               • 8+ characters
             </span>
-            <span className={hasLetterAndDigit ? "font-medium text-teal-700" : "text-slate-400"}>
+            <span className={hasLetterAndDigit ? "font-medium text-teal-700" : "text-slate-500"}>
               • Letter &amp; number
             </span>
           </div>
           {fieldErrors.password && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.password}</p>
+            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.password}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="reg-confirm"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
           >
             Confirm Password
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="reg-confirm"
               type={showPassword ? "text" : "password"}
@@ -256,7 +257,7 @@ export function RegisterPage() {
               }}
               placeholder="Re-enter your password"
               aria-invalid={Boolean(fieldErrors.confirmPassword)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.confirmPassword
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -264,7 +265,7 @@ export function RegisterPage() {
             />
           </div>
           {fieldErrors.confirmPassword && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.confirmPassword}</p>
+            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.confirmPassword}</p>
           )}
         </div>
 
@@ -284,7 +285,7 @@ export function RegisterPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-slate-600">
+      <p className="mt-6 text-center text-base text-slate-600">
         Already have an account?{" "}
         <Link to="/login" className="font-semibold text-teal-700 hover:text-teal-800 hover:underline">
           Sign in

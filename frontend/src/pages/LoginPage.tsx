@@ -99,12 +99,12 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Sign in to MedAssist AI"
-      subtitle="Access symptom analysis, disease predictions, and clinical dashboards."
+      subtitle="Check symptoms, review your health history, and see care guidance in one place."
     >
       {sessionNotice && (
         <div
           role="status"
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/80 px-3.5 py-3 text-xs text-teal-900"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/80 px-3.5 py-3 text-base text-teal-900"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
           <span>{sessionNotice}</span>
@@ -114,13 +114,13 @@ export function LoginPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-base text-rose-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <div>
             <p className="font-semibold">{errorMessage}</p>
             {errorCode && (
-              <p className="mt-0.5 font-mono text-[11px] text-rose-600/90">Code: {errorCode}</p>
+              <p className="mt-0.5 font-mono text-sm text-rose-600/90">Code: {errorCode}</p>
             )}
           </div>
         </div>
@@ -128,11 +128,11 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-slate-700">
             Email Address
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="login-email"
               name="email"
@@ -145,7 +145,7 @@ export function LoginPage() {
               }}
               placeholder="name@medassist.ai"
               aria-invalid={Boolean(fieldErrors.email)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.email
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -153,19 +153,19 @@ export function LoginPage() {
             />
           </div>
           {fieldErrors.email && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.email}</p>
+            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.email}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="login-password"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
           >
             Password
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="login-password"
               name="password"
@@ -180,7 +180,7 @@ export function LoginPage() {
               }}
               placeholder="Enter your password"
               aria-invalid={Boolean(fieldErrors.password)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-10 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.password
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -190,18 +190,18 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-500 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.password}</p>
+            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.password}</p>
           )}
         </div>
 
         <div className="flex items-center justify-between pt-0.5">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600">
             <input
               type="checkbox"
               checked={rememberMe}
@@ -210,7 +210,7 @@ export function LoginPage() {
             />
             Remember me on this device
           </label>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700">
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-teal-700">
             <ShieldCheck className="h-3.5 w-3.5" />
             Encrypted Session
           </span>
@@ -234,7 +234,7 @@ export function LoginPage() {
 
       {demoAccounts.length > 0 && (
         <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
             Demo Portal Accounts
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -243,17 +243,17 @@ export function LoginPage() {
                 key={account.role}
                 type="button"
                 onClick={() => applyDemoAccount(account)}
-                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-teal-400 hover:bg-teal-50/50"
+                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-sm font-medium text-slate-700 transition hover:border-teal-400 hover:bg-teal-50/50"
               >
                 <span className="capitalize">{account.role}</span>
-                <span className="text-[10px] text-slate-400">Fill</span>
+                <span className="text-sm text-slate-500">Fill</span>
               </button>
             ))}
           </div>
         </div>
       )}
 
-      <p className="mt-6 text-center text-xs text-slate-600">
+      <p className="mt-6 text-center text-base text-slate-600">
         New to MedAssist AI?{" "}
         <Link to="/register" className="font-semibold text-teal-700 hover:text-teal-800 hover:underline">
           Create an account

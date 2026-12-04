@@ -169,7 +169,7 @@ export function MedicalHistoryPage() {
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="text-center">
           <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-base text-slate-600">
             Loading medical history...
           </p>
         </div>
@@ -187,7 +187,7 @@ export function MedicalHistoryPage() {
             <h2 className="text-2xl font-bold text-slate-900">
               Medical History
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-base text-slate-500">
               Keep your baseline health profile updated for accurate AI symptom analysis.
             </p>
           </div>
@@ -208,14 +208,14 @@ export function MedicalHistoryPage() {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-base text-rose-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
 
         {successMsg && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
             <CheckCircle2 className="h-4 w-4" />
             {successMsg}
           </div>
@@ -225,7 +225,7 @@ export function MedicalHistoryPage() {
           /* READ-ONLY SUMMARY VIEW */
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <Droplet className="h-4 w-4 text-teal-700" />
                 Blood Group
               </div>
@@ -235,11 +235,11 @@ export function MedicalHistoryPage() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <Activity className="h-4 w-4 text-teal-700" />
                 Lifestyle Indicators
               </div>
-              <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+              <ul className="mt-3 space-y-1.5 text-base text-slate-700">
                 <li>
                   <span className="font-semibold text-slate-900">Smoking:</span>{" "}
                   <span className="capitalize">
@@ -262,7 +262,7 @@ export function MedicalHistoryPage() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <FileHeart className="h-4 w-4 text-teal-700" />
                 Chronic Conditions
               </div>
@@ -271,19 +271,19 @@ export function MedicalHistoryPage() {
                   history.chronic_conditions.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800"
+                      className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-800"
                     >
                       {item}
                     </span>
                   ))
                 ) : (
-                  <span className="text-sm text-slate-400">None recorded</span>
+                  <span className="text-base text-slate-500">None recorded</span>
                 )}
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
                 Allergies
               </div>
@@ -292,26 +292,26 @@ export function MedicalHistoryPage() {
                   history.allergies.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
+                      className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800"
                     >
                       {item}
                     </span>
                   ))
                 ) : (
-                  <span className="text-sm text-slate-400">None recorded</span>
+                  <span className="text-base text-slate-500">None recorded</span>
                 )}
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:col-span-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <Pill className="h-4 w-4 text-teal-700" />
                 Current Medications
               </div>
               {history.current_medications.length > 0 ? (
-                <ul className="mt-3 divide-y divide-slate-100 text-sm">
+                <ul className="mt-3 divide-y divide-slate-100 text-base">
                   {history.current_medications.map((med, idx) => (
-                    <li key={idx} className="flex justify-between py-2.5">
+                    <li key={idx} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-3">
                       <span className="font-semibold text-slate-900">
                         {med.name}
                       </span>
@@ -324,19 +324,19 @@ export function MedicalHistoryPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-slate-400">
+                <p className="mt-3 text-base text-slate-500">
                   No active medications recorded
                 </p>
               )}
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <Scissors className="h-4 w-4 text-teal-700" />
                 Past Surgeries
               </div>
               {history.past_surgeries.length > 0 ? (
-                <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+                <ul className="mt-3 space-y-1.5 text-base text-slate-700">
                   {history.past_surgeries.map((s, idx) => (
                     <li key={idx}>
                       <span className="font-medium text-slate-900">
@@ -348,12 +348,12 @@ export function MedicalHistoryPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-slate-400">None recorded</p>
+                <p className="mt-3 text-base text-slate-500">None recorded</p>
               )}
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 <Users className="h-4 w-4 text-teal-700" />
                 Family Medical History
               </div>
@@ -362,13 +362,13 @@ export function MedicalHistoryPage() {
                   history.family_history.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"
+                      className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700"
                     >
                       {item}
                     </span>
                   ))
                 ) : (
-                  <span className="text-sm text-slate-400">None recorded</span>
+                  <span className="text-base text-slate-500">None recorded</span>
                 )}
               </div>
             </div>
@@ -381,13 +381,13 @@ export function MedicalHistoryPage() {
           >
             {/* Blood Group */}
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-600">
+              <label className="mb-2 block text-sm font-semibold text-slate-600">
                 Blood Group
               </label>
               <select
                 value={bloodGroup}
                 onChange={(e) => setBloodGroup(e.target.value)}
-                className="w-44 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                className="w-44 rounded-xl border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 pr-10"
               >
                 <option value="">Select...</option>
                 {BLOOD_GROUPS.map((bg) => (
@@ -400,7 +400,7 @@ export function MedicalHistoryPage() {
 
             {/* Chronic Conditions */}
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-600">
+              <label className="mb-2 block text-sm font-semibold text-slate-600">
                 Chronic Conditions
               </label>
               <div className="mb-3 flex flex-wrap gap-2">
@@ -411,7 +411,7 @@ export function MedicalHistoryPage() {
                       type="button"
                       key={cond}
                       onClick={() => toggleCondition(cond)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
                         selected
                           ? "border-teal-700 bg-teal-700 text-white"
                           : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400"
@@ -428,7 +428,7 @@ export function MedicalHistoryPage() {
                   value={customCondition}
                   onChange={(e) => setCustomCondition(e.target.value)}
                   placeholder="Add another condition..."
-                  className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 />
                 <button
                   type="button"
@@ -453,7 +453,7 @@ export function MedicalHistoryPage() {
                     .map((c) => (
                       <span
                         key={c}
-                        className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800"
+                        className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-800"
                       >
                         {c}
                         <button
@@ -475,7 +475,7 @@ export function MedicalHistoryPage() {
 
             {/* Allergies */}
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-600">
+              <label className="mb-2 block text-sm font-semibold text-slate-600">
                 Allergies
               </label>
               <div className="mb-2.5 flex gap-2">
@@ -484,7 +484,7 @@ export function MedicalHistoryPage() {
                   value={allergyInput}
                   onChange={(e) => setAllergyInput(e.target.value)}
                   placeholder="e.g., Penicillin, Peanuts"
-                  className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 />
                 <button
                   type="button"
@@ -502,7 +502,7 @@ export function MedicalHistoryPage() {
                 {allergies.map((a) => (
                   <span
                     key={a}
-                    className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800"
                   >
                     {a}
                     <button
@@ -521,8 +521,8 @@ export function MedicalHistoryPage() {
 
             {/* Current Medications */}
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-600">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="text-sm font-semibold text-slate-600">
                   Current Medications
                 </label>
                 <button
@@ -533,7 +533,7 @@ export function MedicalHistoryPage() {
                       { name: "", dosage: "", frequency: "" },
                     ])
                   }
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:text-teal-800"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Medication
@@ -541,46 +541,50 @@ export function MedicalHistoryPage() {
               </div>
               <div className="space-y-2.5">
                 {medications.map((med, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2">
+                  <div key={idx} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]">
                     <input
                       type="text"
                       placeholder="Medication name"
+                      aria-label={`Medication ${idx + 1} name`}
                       value={med.name}
                       onChange={(e) => {
                         const copy = [...medications];
                         copy[idx] = { ...copy[idx], name: e.target.value };
                         setMedications(copy);
                       }}
-                      className="col-span-5 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-teal-600"
                     />
                     <input
                       type="text"
                       placeholder="Dosage (e.g. 500mg)"
+                      aria-label={`Medication ${idx + 1} dosage`}
                       value={med.dosage ?? ""}
                       onChange={(e) => {
                         const copy = [...medications];
                         copy[idx] = { ...copy[idx], dosage: e.target.value };
                         setMedications(copy);
                       }}
-                      className="col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-teal-600"
                     />
                     <input
                       type="text"
                       placeholder="Frequency (e.g. Daily)"
+                      aria-label={`Medication ${idx + 1} frequency`}
                       value={med.frequency ?? ""}
                       onChange={(e) => {
                         const copy = [...medications];
                         copy[idx] = { ...copy[idx], frequency: e.target.value };
                         setMedications(copy);
                       }}
-                      className="col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-teal-600"
                     />
                     <button
                       type="button"
                       onClick={() =>
                         setMedications(medications.filter((_, i) => i !== idx))
                       }
-                      className="col-span-1 flex items-center justify-center text-rose-500 hover:text-rose-700"
+                      aria-label={`Remove medication ${idx + 1}`}
+                      className="flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:text-rose-700"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -591,8 +595,8 @@ export function MedicalHistoryPage() {
 
             {/* Past Surgeries */}
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-600">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="text-sm font-semibold text-slate-600">
                   Past Surgeries
                 </label>
                 <button
@@ -603,7 +607,7 @@ export function MedicalHistoryPage() {
                       { procedure: "", year: null, notes: "" },
                     ])
                   }
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:text-teal-800"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Surgery
@@ -611,21 +615,23 @@ export function MedicalHistoryPage() {
               </div>
               <div className="space-y-2.5">
                 {surgeries.map((surgery, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2">
+                  <div key={idx} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]">
                     <input
                       type="text"
                       placeholder="Procedure name"
+                      aria-label={`Surgery ${idx + 1} procedure`}
                       value={surgery.procedure}
                       onChange={(e) => {
                         const copy = [...surgeries];
                         copy[idx] = { ...copy[idx], procedure: e.target.value };
                         setSurgeries(copy);
                       }}
-                      className="col-span-6 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-teal-600"
                     />
                     <input
                       type="number"
                       placeholder="Year"
+                      aria-label={`Surgery ${idx + 1} year`}
                       min={1900}
                       max={2100}
                       value={surgery.year ?? ""}
@@ -637,25 +643,27 @@ export function MedicalHistoryPage() {
                         };
                         setSurgeries(copy);
                       }}
-                      className="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-teal-600"
                     />
                     <input
                       type="text"
                       placeholder="Notes (optional)"
+                      aria-label={`Surgery ${idx + 1} notes`}
                       value={surgery.notes ?? ""}
                       onChange={(e) => {
                         const copy = [...surgeries];
                         copy[idx] = { ...copy[idx], notes: e.target.value };
                         setSurgeries(copy);
                       }}
-                      className="col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-teal-600"
                     />
                     <button
                       type="button"
                       onClick={() =>
                         setSurgeries(surgeries.filter((_, i) => i !== idx))
                       }
-                      className="col-span-1 flex items-center justify-center text-rose-500 hover:text-rose-700"
+                      aria-label={`Remove surgery ${idx + 1}`}
+                      className="flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:text-rose-700"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -667,7 +675,7 @@ export function MedicalHistoryPage() {
             {/* Lifestyle Factors */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-600">
+                <label className="mb-2 block text-sm font-semibold text-slate-600">
                   Smoking Status
                 </label>
                 <select
@@ -675,7 +683,7 @@ export function MedicalHistoryPage() {
                   onChange={(e) =>
                     setSmokingStatus(e.target.value as SmokingStatus | "")
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base text-slate-900 outline-none focus:border-teal-600 pr-10"
                 >
                   <option value="">Select...</option>
                   <option value="never">Never</option>
@@ -684,7 +692,7 @@ export function MedicalHistoryPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-600">
+                <label className="mb-2 block text-sm font-semibold text-slate-600">
                   Alcohol Consumption
                 </label>
                 <select
@@ -694,7 +702,7 @@ export function MedicalHistoryPage() {
                       e.target.value as AlcoholConsumption | ""
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base text-slate-900 outline-none focus:border-teal-600 pr-10"
                 >
                   <option value="">Select...</option>
                   <option value="none">None</option>
@@ -704,7 +712,7 @@ export function MedicalHistoryPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold text-slate-600">
+                <label className="mb-2 block text-sm font-semibold text-slate-600">
                   Physical Activity
                 </label>
                 <select
@@ -712,7 +720,7 @@ export function MedicalHistoryPage() {
                   onChange={(e) =>
                     setPhysicalActivity(e.target.value as PhysicalActivity | "")
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base text-slate-900 outline-none focus:border-teal-600 pr-10"
                 >
                   <option value="">Select...</option>
                   <option value="sedentary">Sedentary</option>
@@ -725,7 +733,7 @@ export function MedicalHistoryPage() {
 
             {/* Family History */}
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-600">
+              <label className="mb-2 block text-sm font-semibold text-slate-600">
                 Family Medical History
               </label>
               <div className="mb-2.5 flex gap-2">
@@ -734,7 +742,7 @@ export function MedicalHistoryPage() {
                   value={familyInput}
                   onChange={(e) => setFamilyInput(e.target.value)}
                   placeholder="e.g., Diabetes, Hypertension"
-                  className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 />
                 <button
                   type="button"
@@ -752,7 +760,7 @@ export function MedicalHistoryPage() {
                 {familyHistory.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700"
                   >
                     {item}
                     <button
@@ -772,7 +780,7 @@ export function MedicalHistoryPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5">
               <button
                 type="button"
                 onClick={() => {
