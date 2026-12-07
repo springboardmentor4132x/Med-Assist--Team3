@@ -5,13 +5,14 @@ from typing import Any
 
 from fastapi import HTTPException
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import HealthReport, HealthRiskAssessment, SymptomSubmission, User, UserRole
+from app.models import HealthReport, HealthRiskAssessment, MedicalHistory, RecommendationPlan, SymptomSubmission, User, UserRole
 from app.schemas.disease_prediction import ComprehensivePredictionResponse
 from app.schemas.reports import ReportDetail, ReportListItem
 from app.schemas.risk_categorization import RiskCategorizationResponse
+from app.schemas.medical_history import MedicalHistoryResponse
 from app.services.disease_ml_service import PredictionModelUnavailable, predict_comprehensive_assessment
 
 REPORT_DISCLAIMER = (
@@ -193,3 +194,85 @@ def create_risk_report(db: Session, actor: User, assessment_id: int) -> ReportDe
         {"kind": "risk_assessment", "id": source.id, "recorded_at": utc_iso(source.created_at),
          "note": "Uses the saved assessment. This report does not calculate a new risk score."},
     ], risk_report_sections(data), data)
+
+
+def history_section(history: dict | None) -> dict:
+    if history is None:
+        return section("Health history", [field("Health history", "Not recorded")])
+    medications = [" · ".join(str(item[key]) for key in ("name", "dosage", "frequency") if item.get(key)) for item in history.get("current_medications", [])]
+    surgeries = [" · ".join(str(item[key]) for key in ("procedure", "year", "notes") if item.get(key)) for item in history.get("past_surgeries", [])]
+    lifestyle = [f"{key.replace('_', ' ').title()}: {value}" for key, value in (history.get("lifestyle_factors") or {}).items() if value is not None]
+    return section("Health history", [
+        field("Blood group", history.get("blood_group")),
+        field("Conditions", list_text(history.get("chronic_conditions"))),
+        field("Allergies", list_text(history.get("allergies"))),
+        field("Medicines", "\n".join(medications) or "None recorded"),
+        field("Past procedures", "\n".join(surgeries) or "None recorded"),
+        field("Family history", list_text(history.get("family_history"))),
+        field("Daily habits", "\n".join(lifestyle) or "Not recorded"),
+    ])
+
+
+def create_patient_summary(db: Session, actor: User, patient_id: int) -> ReportDetail:
+    patient = authorize_patient(db, actor, patient_id)
+    history = db.scalar(select(MedicalHistory).where(MedicalHistory.user_id == patient_id))
+    history_data = MedicalHistoryResponse.model_validate(history).model_dump(mode="json") if history else None
+    checks = db.scalars(select(SymptomSubmission).where(SymptomSubmission.user_id == patient_id)
+                        .order_by(SymptomSubmission.created_at.desc(), SymptomSubmission.id.desc()).limit(5)).all()
+    risk = db.scalar(select(HealthRiskAssessment).where(HealthRiskAssessment.user_id == patient_id)
+                     .order_by(HealthRiskAssessment.created_at.desc(), HealthRiskAssessment.id.desc()).limit(1))
+    disease = db.scalar(select(HealthReport).where(HealthReport.patient_id == patient_id, HealthReport.report_type == "disease_prediction")
+                        .order_by(HealthReport.created_at.desc(), HealthReport.id.desc()).limit(1))
+    plan = db.scalar(select(RecommendationPlan).where(RecommendationPlan.user_id == patient_id)
+                     .order_by(RecommendationPlan.created_at.desc(), RecommendationPlan.id.desc()).limit(1))
+    counts = {key: db.scalar(select(func.count()).select_from(model).where(model.user_id == patient_id)) or 0
+              for key, model in (("symptom_checks", SymptomSubmission), ("risk_assessments", HealthRiskAssessment), ("care_plans", RecommendationPlan))}
+    sections = [section("Summary context", [
+        field("Scope", "A snapshot of the available records at generation time. Sources may come from different checks; each source is dated."),
+        *[field(key.replace("_", " ").title(), value) for key, value in counts.items()],
+    ]), history_section(history_data)]
+    sources = []
+    if history:
+        sources.append({"kind": "medical_history", "id": history.id, "recorded_at": utc_iso(history.updated_at), "note": "Health history as recorded when this summary was generated."})
+    check_data = []
+    for check in checks:
+        sources.append({"kind": "symptom_assessment", "id": check.id, "recorded_at": utc_iso(check.created_at), "note": "Saved symptom check; up to five recent checks are included."})
+        check_data.append({"id": check.id, "created_at": utc_iso(check.created_at), "symptoms": deepcopy(check.symptoms), "correlation_summary": deepcopy(check.correlation_summary)})
+    sections.append(section("Recent symptom checks", [field(f"Check #{item['id']} · {item['created_at']}", list_text([f"{symptom['name']} ({symptom['severity']}, {symptom['duration_days']} days)" for symptom in item["symptoms"]])) for item in check_data] or [field("Symptom checks", "Not recorded")]))
+    disease_data = None
+    if disease:
+        disease_data = {"report_id": disease.id, "created_at": utc_iso(disease.created_at), "prediction": deepcopy(disease.payload["data"]["prediction"])}
+        prediction = disease_data["prediction"]
+        sections.append(section("Latest saved disease prediction report", [
+            field("Possible condition", prediction["classification"]["display_name"]),
+            field("Summary", prediction["clinical_summary"]),
+            field("Symptom alignment", f"{prediction['confidence']['confidence_percent']}/100; not a disease probability"),
+        ]))
+        sources.append({"kind": "disease_prediction_report", "id": disease.id, "recorded_at": utc_iso(disease.created_at), "note": "Most recent saved disease report; it may concern a different check than the latest risk assessment."})
+    else:
+        sections.append(section("Latest saved disease prediction report", [field("Disease report", "Not recorded. Generate a disease prediction report from a saved symptom check to include it.")]))
+    risk_data = risk_record_data(risk) if risk else None
+    if risk:
+        sources.append({"kind": "risk_assessment", "id": risk.id, "recorded_at": utc_iso(risk.created_at), "note": "Most recent saved risk assessment. It may concern a different check than the disease report."})
+        sections.extend(risk_report_sections(risk_data))
+    else:
+        sections.append(section("Latest risk assessment", [field("Risk assessment", "Not recorded")]))
+    plan_data = deepcopy(plan.plan_payload) if plan else None
+    if plan:
+        plan_data["plan_id"] = plan.id
+        sources.append({"kind": "recommendation_plan", "id": plan.id, "recorded_at": utc_iso(plan.created_at), "note": "Most recent saved care plan; it may originate from another check."})
+        healthcare = plan_data.get("healthcare", {})
+        follow_up = plan_data.get("follow_up", {})
+        sections.append(section("Latest saved care plan", [
+            field("Condition context", plan.predicted_disease), field("Specialist", plan.recommended_specialist),
+            field("Follow-up window", plan.follow_up_window), field("Care advice", "\n".join(healthcare.get("supportive_care_steps", [])) or "Not recorded"),
+            field("Medicine and allergy cautions", "\n".join(f"{item['severity']}: {item['title']} — {item['detail']}" for item in healthcare.get("safety_precautions", [])) or "None recorded"),
+            field("When to seek immediate care", "\n".join(follow_up.get("immediate_er_triggers", [])) or "Not recorded"),
+        ]))
+    else:
+        sections.append(section("Latest saved care plan", [field("Care plan", "Not recorded")]))
+    return save_report(db, actor, patient, "patient_summary", "Patient health summary", sources, sections, {
+        "medical_history": history_data, "recent_symptom_checks": check_data,
+        "latest_disease_report": disease_data, "latest_risk_assessment": risk_data,
+        "latest_care_plan": plan_data, "record_counts": counts,
+    })
