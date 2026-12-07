@@ -24,6 +24,7 @@ vi.mock("../services/reports", () => ({
   createPatientSummary: vi.fn(),
   fetchRiskReportSources: vi.fn(),
   fetchReports: vi.fn(),
+  fetchReportDownload: vi.fn(),
   fetchReport: vi.fn(),
 }));
 vi.mock("../services/symptoms", () => ({

@@ -1,4 +1,5 @@
 import type { ReportDetail } from "../types/reports";
+import { ReportDownloads } from "./ReportDownloads";
 
 export function ReportPreview({ report }: { report: ReportDetail }) {
   return (
@@ -24,28 +25,10 @@ export function ReportPreview({ report }: { report: ReportDetail }) {
           Report ID: {report.id}
         </p>
       </header>
+      <ReportDownloads reportId={report.id} />
       <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
         {report.clinical_disclaimer}
       </p>
-      {report.sources.length > 0 && (
-        <section
-          aria-label="Report sources"
-          className="rounded-xl bg-slate-50 p-4"
-        >
-          <h3 className="font-semibold text-slate-900">Source records</h3>
-          <ul className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700">
-            {report.sources.map((source) => (
-              <li key={`${source.kind}-${source.id}`}>
-                <strong>
-                  {source.kind.replace(/_/g, " ")} #{source.id}
-                </strong>{" "}
-                · {new Date(source.recorded_at).toLocaleString()}
-                <p className="mt-1">{source.note}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {report.sections.map((section, index) => (
         <section
           key={`${section.title}-${index}`}
@@ -68,6 +51,25 @@ export function ReportPreview({ report }: { report: ReportDetail }) {
           </dl>
         </section>
       ))}
+      {report.sources.length > 0 && (
+        <section
+          aria-label="Report sources"
+          className="rounded-xl bg-slate-50 p-4"
+        >
+          <h3 className="font-semibold text-slate-900">Source records</h3>
+          <ul className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700">
+            {report.sources.map((source) => (
+              <li key={`${source.kind}-${source.id}`}>
+                <strong>
+                  {source.kind.replace(/_/g, " ")} #{source.id}
+                </strong>{" "}
+                · {new Date(source.recorded_at).toLocaleString()}
+                <p className="mt-1">{source.note}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

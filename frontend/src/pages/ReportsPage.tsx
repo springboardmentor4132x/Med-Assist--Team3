@@ -345,6 +345,7 @@ export function ReportsPage() {
                 </p>
               )}
             </section>
+            {preview && <ReportPreview report={preview} />}
             <section
               aria-labelledby="saved-reports-title"
               className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
@@ -359,7 +360,7 @@ export function ReportsPage() {
                 Showing up to 50 reports, newest first.
               </p>
               {reports.length ? (
-                <ul className="mt-4 divide-y divide-slate-100">
+                <ul className="mt-4 max-h-96 divide-y divide-slate-100 overflow-y-auto pr-1">
                   {reports.map((item) => (
                     <li
                       key={item.id}
@@ -391,7 +392,6 @@ export function ReportsPage() {
                 </p>
               )}
             </section>
-            {preview && <ReportPreview report={preview} />}
           </>
         )}
       </main>

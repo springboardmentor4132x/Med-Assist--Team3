@@ -1,6 +1,16 @@
-import { authorizedFetch } from "./api";
+import { authorizedBlob, authorizedFetch } from "./api";
 import type { ReportDetail, ReportListItem } from "../types/reports";
 import type { SavedRiskAssessmentItem } from "../types/risk";
+import type { ReportFormat } from "../types/reports";
+
+export function fetchReportDownload(
+  id: string,
+  format: ReportFormat,
+): Promise<Blob> {
+  return authorizedBlob(
+    `/api/v1/reports/${encodeURIComponent(id)}/download?format=${format}`,
+  );
+}
 
 export function fetchReports(patientId: number): Promise<ReportListItem[]> {
   return authorizedFetch(`/api/v1/reports?patient_id=${patientId}`);

@@ -227,10 +227,17 @@ def create_patient_summary(db: Session, actor: User, patient_id: int) -> ReportD
                      .order_by(RecommendationPlan.created_at.desc(), RecommendationPlan.id.desc()).limit(1))
     counts = {key: db.scalar(select(func.count()).select_from(model).where(model.user_id == patient_id)) or 0
               for key, model in (("symptom_checks", SymptomSubmission), ("risk_assessments", HealthRiskAssessment), ("care_plans", RecommendationPlan))}
+    risk_data = risk_record_data(risk) if risk else None
     sections = [section("Summary context", [
         field("Scope", "A snapshot of the available records at generation time. Sources may come from different checks; each source is dated."),
         *[field(key.replace("_", " ").title(), value) for key, value in counts.items()],
-    ]), history_section(history_data)]
+    ])]
+    if risk:
+        priority = risk_report_sections(risk_data)[0]
+        priority["title"] = "Latest recorded care priority"
+        priority["fields"].insert(0, field("Assessment recorded at", utc_iso(risk.created_at)))
+        sections.append(priority)
+    sections.append(history_section(history_data))
     sources = []
     if history:
         sources.append({"kind": "medical_history", "id": history.id, "recorded_at": utc_iso(history.updated_at), "note": "Health history as recorded when this summary was generated."})
@@ -251,10 +258,9 @@ def create_patient_summary(db: Session, actor: User, patient_id: int) -> ReportD
         sources.append({"kind": "disease_prediction_report", "id": disease.id, "recorded_at": utc_iso(disease.created_at), "note": "Most recent saved disease report; it may concern a different check than the latest risk assessment."})
     else:
         sections.append(section("Latest saved disease prediction report", [field("Disease report", "Not recorded. Generate a disease prediction report from a saved symptom check to include it.")]))
-    risk_data = risk_record_data(risk) if risk else None
     if risk:
         sources.append({"kind": "risk_assessment", "id": risk.id, "recorded_at": utc_iso(risk.created_at), "note": "Most recent saved risk assessment. It may concern a different check than the disease report."})
-        sections.extend(risk_report_sections(risk_data))
+        sections.extend(risk_report_sections(risk_data)[1:])
     else:
         sections.append(section("Latest risk assessment", [field("Risk assessment", "Not recorded")]))
     plan_data = deepcopy(plan.plan_payload) if plan else None
