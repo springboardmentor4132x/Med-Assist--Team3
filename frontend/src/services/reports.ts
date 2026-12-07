@@ -1,7 +1,12 @@
 import { authorizedBlob, authorizedFetch } from "./api";
 import type { ReportDetail, ReportListItem } from "../types/reports";
-import type { SavedRiskAssessmentItem } from "../types/risk";
-import type { ReportFormat } from "../types/reports";
+import type {
+  ReportFormat,
+  ReportSourceItem,
+  ReportSourceKind,
+} from "../types/reports";
+
+export const REPORT_PAGE_SIZE = 20;
 
 export function fetchReportDownload(
   id: string,
@@ -12,8 +17,13 @@ export function fetchReportDownload(
   );
 }
 
-export function fetchReports(patientId: number): Promise<ReportListItem[]> {
-  return authorizedFetch(`/api/v1/reports?patient_id=${patientId}`);
+export function fetchReports(
+  patientId: number,
+  offset = 0,
+): Promise<ReportListItem[]> {
+  return authorizedFetch(
+    `/api/v1/reports?patient_id=${patientId}&limit=${REPORT_PAGE_SIZE}&offset=${offset}`,
+  );
 }
 
 export function fetchReport(id: string): Promise<ReportDetail> {
@@ -43,13 +53,12 @@ export function createRiskReport(assessmentId: number): Promise<ReportDetail> {
   });
 }
 
-export function fetchRiskReportSources(
+export function fetchReportSources(
   patientId: number,
-  isPatient: boolean,
-): Promise<SavedRiskAssessmentItem[]> {
+  kind: ReportSourceKind,
+  offset = 0,
+): Promise<ReportSourceItem[]> {
   return authorizedFetch(
-    isPatient
-      ? "/api/v1/risk/assessments/me"
-      : `/api/v1/risk/assessments/patient/${patientId}`,
+    `/api/v1/reports/sources?patient_id=${patientId}&kind=${kind}&limit=${REPORT_PAGE_SIZE}&offset=${offset}`,
   );
 }

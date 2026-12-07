@@ -17,6 +17,12 @@ const API_BASE =
 const ACCESS_TOKEN_KEY = "medassist_access_token";
 const REFRESH_TOKEN_KEY = "medassist_refresh_token";
 const REMEMBER_KEY = "medassist_remember_session";
+let sessionEpoch = 0;
+let refreshJob: {
+  token: string;
+  epoch: number;
+  promise: Promise<TokenResponse>;
+} | null = null;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -59,6 +65,14 @@ export function saveTokens(
   rememberMe: boolean,
 ): void {
   clearStoredTokens();
+  persistTokens(accessToken, refreshToken, rememberMe);
+}
+
+function persistTokens(
+  accessToken: string,
+  refreshToken: string,
+  rememberMe: boolean,
+): void {
   const storage = rememberMe ? localStorage : sessionStorage;
   storage.setItem(ACCESS_TOKEN_KEY, accessToken);
   storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
@@ -72,6 +86,8 @@ export function isRememberedSession(): boolean {
 }
 
 export function clearStoredTokens(): void {
+  sessionEpoch += 1;
+  refreshJob = null;
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(REMEMBER_KEY);
@@ -214,14 +230,16 @@ async function authorizedRequest<T>(
   allowRetry = true,
   readResponse: (response: Response) => Promise<T> = (response) =>
     response.json() as Promise<T>,
+  epoch = sessionEpoch,
 ): Promise<T> {
+  assertSession(epoch);
   const { accessToken, refreshToken } = getStoredTokens();
   if (!accessToken) {
     throw new ApiError("Not authenticated.", 401, "MISSING_CREDENTIALS");
   }
 
   try {
-    return await readResponse(
+    const result = await readResponse(
       await rawResponse(path, {
         ...init,
         headers: {
@@ -230,7 +248,10 @@ async function authorizedRequest<T>(
         },
       }),
     );
+    assertSession(epoch);
+    return result;
   } catch (err) {
+    assertSession(epoch);
     if (
       err instanceof ApiError &&
       err.status === 401 &&
@@ -238,21 +259,20 @@ async function authorizedRequest<T>(
       allowRetry &&
       refreshToken
     ) {
-      let refreshed: TokenResponse;
+      // A concurrent request may already have rotated the token before this 401 arrived.
+      if (getStoredTokens().accessToken !== accessToken) {
+        return authorizedRequest<T>(path, init, false, readResponse, epoch);
+      }
       try {
-        refreshed = await refreshTokenRequest(refreshToken);
+        await refreshSessionTokens(refreshToken, epoch);
       } catch (refreshErr) {
+        assertSession(epoch);
         clearStoredTokens();
         sessionExpiredHandler?.(formatAuthErrorMessage(refreshErr));
         throw refreshErr;
       }
-      saveTokens(
-        refreshed.access_token,
-        refreshed.refresh_token,
-        isRememberedSession(),
-      );
       // A report-format or service error after successful refresh must not sign the user out.
-      return authorizedRequest<T>(path, init, false, readResponse);
+      return authorizedRequest<T>(path, init, false, readResponse, epoch);
     }
 
     if (
@@ -271,6 +291,41 @@ async function authorizedRequest<T>(
 
     throw err;
   }
+}
+
+function assertSession(epoch: number): void {
+  if (epoch !== sessionEpoch) {
+    throw new ApiError(
+      "Your session changed. Please retry this action.",
+      409,
+      "SESSION_CHANGED",
+    );
+  }
+}
+
+function refreshSessionTokens(
+  token: string,
+  epoch: number,
+): Promise<TokenResponse> {
+  if (refreshJob?.token === token && refreshJob.epoch === epoch)
+    return refreshJob.promise;
+  const remember = isRememberedSession();
+  const job = {
+    token,
+    epoch,
+    promise: (async () => {
+      const refreshed = await refreshTokenRequest(token);
+      assertSession(epoch);
+      persistTokens(refreshed.access_token, refreshed.refresh_token, remember);
+      return refreshed;
+    })(),
+  };
+  refreshJob = job;
+  const done = () => {
+    if (refreshJob === job) refreshJob = null;
+  };
+  void job.promise.then(done, done);
+  return job.promise;
 }
 
 export function authorizedFetch<T>(

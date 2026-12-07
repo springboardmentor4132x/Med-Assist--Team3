@@ -5,6 +5,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 ReportType = Literal["disease_prediction", "risk_assessment", "patient_summary"]
+ReportSourceKind = Literal["symptom_assessment", "risk_assessment"]
+
+
+class ReportSourceItem(BaseModel):
+    id: int
+    kind: ReportSourceKind
+    recorded_at: datetime
+    label: str
 
 
 class DiseaseReportRequest(BaseModel):

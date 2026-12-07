@@ -10,6 +10,8 @@ from app.models import User
 from app.schemas.reports import DiseaseReportRequest, RiskReportRequest, PatientSummaryRequest, ReportDetail, ReportListItem, ReportType
 from app.services.report_service import create_disease_report, create_risk_report, create_patient_summary, get_report, list_reports
 from app.services.report_export_service import export_html, export_json, export_pdf
+from app.schemas.reports import ReportSourceItem, ReportSourceKind
+from app.services.report_service import list_report_sources
 
 router = APIRouter(prefix="/reports", tags=["Health Reports"])
 
@@ -32,6 +34,14 @@ def get_reports(response: Response, patient_id: int | None = Query(None, gt=0),
                 actor: User = Depends(get_current_user)):
     private_response(response)
     return list_reports(db, actor, patient_id if patient_id is not None else actor.id, report_type, limit, offset)
+
+
+@router.get("/sources", response_model=list[ReportSourceItem])
+def get_report_sources(response: Response, kind: ReportSourceKind, patient_id: int | None = Query(None, gt=0),
+                        limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0),
+                        db: Session = Depends(get_db), actor: User = Depends(get_current_user)):
+    private_response(response)
+    return list_report_sources(db, actor, patient_id if patient_id is not None else actor.id, kind, limit, offset)
 
 
 @router.get("/{report_id}", response_model=ReportDetail)
