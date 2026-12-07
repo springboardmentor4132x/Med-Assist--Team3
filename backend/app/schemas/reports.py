@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ReportType = Literal["disease_prediction"]
+ReportType = Literal["disease_prediction", "risk_assessment"]
 
 
 class DiseaseReportRequest(BaseModel):
@@ -15,6 +15,11 @@ class DiseaseReportRequest(BaseModel):
 class ReportPatient(BaseModel):
     id: int
     full_name: str
+
+
+class RiskReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    risk_assessment_id: int = Field(gt=0, strict=True)
 
 
 class ReportSource(BaseModel):

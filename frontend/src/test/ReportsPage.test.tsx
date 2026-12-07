@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ReportsPage } from "../pages/ReportsPage";
-import { createDiseaseReport, fetchReports } from "../services/reports";
+import {
+  createDiseaseReport,
+  createRiskReport,
+  fetchRiskReportSources,
+  fetchReports,
+} from "../services/reports";
 import { fetchMySymptomAssessments } from "../services/symptoms";
 import { assessmentFixture } from "./uiFixtures";
 import { reportFixture } from "./reportFixtures";
@@ -14,6 +19,8 @@ vi.mock("../context/AuthContext", () => ({
 }));
 vi.mock("../services/reports", () => ({
   createDiseaseReport: vi.fn(),
+  createRiskReport: vi.fn(),
+  fetchRiskReportSources: vi.fn(),
   fetchReports: vi.fn(),
   fetchReport: vi.fn(),
 }));
@@ -25,6 +32,7 @@ vi.mock("../services/symptoms", () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(fetchReports).mockResolvedValue([]);
+  vi.mocked(fetchRiskReportSources).mockResolvedValue([]);
   vi.mocked(fetchMySymptomAssessments).mockResolvedValue([assessmentFixture]);
 });
 
@@ -92,4 +100,60 @@ it("shows the empty source state and a symptom-check link", async () => {
   expect(
     screen.queryByRole("button", { name: "Generate report" }),
   ).not.toBeInTheDocument();
+});
+
+it("generates the selected saved risk assessment report", async () => {
+  vi.mocked(fetchRiskReportSources).mockResolvedValue([
+    {
+      id: 12,
+      user_id: 1,
+      risk_score: 80,
+      risk_category: "High",
+      status: "categorized:high",
+      contributing_factors: [],
+      created_at: "2026-12-07T10:00:00Z",
+    },
+  ]);
+  vi.mocked(createRiskReport).mockResolvedValue({
+    ...reportFixture,
+    report_type: "risk_assessment",
+    title: "Risk assessment report",
+  });
+  render(
+    <MemoryRouter>
+      <ReportsPage />
+    </MemoryRouter>,
+  );
+  await userEvent.selectOptions(
+    await screen.findByRole("combobox", { name: "Report type" }),
+    "risk_assessment",
+  );
+  expect(
+    screen.getByRole("combobox", { name: "Saved risk assessment" }),
+  ).toHaveValue("12");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Generate report" }),
+  );
+  await waitFor(() => expect(createRiskReport).toHaveBeenCalledWith(12));
+  expect(createDiseaseReport).not.toHaveBeenCalled();
+  expect(await screen.findByRole("article")).toHaveTextContent(
+    "Risk assessment report",
+  );
+});
+
+it("keeps saved reports and disease generation available if risk history fails", async () => {
+  vi.mocked(fetchReports).mockResolvedValue([reportFixture]);
+  vi.mocked(fetchRiskReportSources).mockRejectedValue(new Error("Offline"));
+  render(
+    <MemoryRouter>
+      <ReportsPage />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Risk assessment history could not be loaded",
+  );
+  expect(
+    screen.getByRole("button", { name: /open disease prediction report/i }),
+  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
 });

@@ -257,6 +257,8 @@ def save_categorized_assessment(
             "risk_category": response.risk_category,
             "risk_method": response.health_risk_calculation.get("method"),
             "brfss_reference_sha256": response.health_risk_calculation.get("population_context", {}).get("source_sha256"),
+            "assessment_snapshot": response.model_dump(mode="json"),
+            "request_snapshot": request.model_dump(mode="json"),
         },
     )
     db.add(record)

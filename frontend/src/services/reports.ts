@@ -1,5 +1,6 @@
 import { authorizedFetch } from "./api";
 import type { ReportDetail, ReportListItem } from "../types/reports";
+import type { SavedRiskAssessmentItem } from "../types/risk";
 
 export function fetchReports(patientId: number): Promise<ReportListItem[]> {
   return authorizedFetch(`/api/v1/reports?patient_id=${patientId}`);
@@ -16,4 +17,22 @@ export function createDiseaseReport(
     method: "POST",
     body: JSON.stringify({ symptom_assessment_id: assessmentId }),
   });
+}
+
+export function createRiskReport(assessmentId: number): Promise<ReportDetail> {
+  return authorizedFetch("/api/v1/reports/risk-assessment", {
+    method: "POST",
+    body: JSON.stringify({ risk_assessment_id: assessmentId }),
+  });
+}
+
+export function fetchRiskReportSources(
+  patientId: number,
+  isPatient: boolean,
+): Promise<SavedRiskAssessmentItem[]> {
+  return authorizedFetch(
+    isPatient
+      ? "/api/v1/risk/assessments/me"
+      : `/api/v1/risk/assessments/patient/${patientId}`,
+  );
 }
