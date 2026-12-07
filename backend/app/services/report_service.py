@@ -4,12 +4,14 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import HealthReport, SymptomSubmission, User, UserRole
+from app.models import HealthReport, HealthRiskAssessment, SymptomSubmission, User, UserRole
 from app.schemas.disease_prediction import ComprehensivePredictionResponse
 from app.schemas.reports import ReportDetail, ReportListItem
+from app.schemas.risk_categorization import RiskCategorizationResponse
 from app.services.disease_ml_service import PredictionModelUnavailable, predict_comprehensive_assessment
 
 REPORT_DISCLAIMER = (
@@ -121,3 +123,73 @@ def create_disease_report(db: Session, actor: User, assessment_id: int) -> Repor
          "note": "Prediction generated at report creation from these saved symptoms. It is not a recovery of an earlier unsaved prediction."},
     ], sections, {"prediction": prediction, "symptoms": deepcopy(symptoms),
                   "medical_history_at_symptom_check": deepcopy(source.medical_history_context)})
+
+
+def risk_record_data(source: HealthRiskAssessment) -> dict[str, Any]:
+    context = deepcopy(source.input_context or {})
+    snapshot = context.get("assessment_snapshot")
+    if snapshot is not None:
+        try:
+            snapshot = RiskCategorizationResponse.model_validate(snapshot).model_dump(mode="json")
+        except ValidationError as exc:
+            raise HTTPException(409, "The saved risk snapshot is incomplete. Run a new risk assessment before reporting it.") from exc
+        snapshot["assessment_id"] = source.id
+    category = (snapshot or {}).get("risk_category") or context.get("risk_category")
+    if not category and source.status.startswith("categorized:"):
+        category = source.status.split(":", 1)[1].title()
+    return {
+        "assessment": snapshot, "snapshot_complete": snapshot is not None,
+        "recorded_score": source.risk_score, "recorded_category": category,
+        "recorded_status": source.status, "contributing_factors": deepcopy(source.contributing_factors or []),
+        "input_context": context,
+    }
+
+
+def risk_report_sections(data: dict[str, Any]) -> list[dict]:
+    risk = data["assessment"] or {}
+    sections = [section("Care priority", [
+        field("Recorded risk category", data["recorded_category"]),
+        field("Recorded score", f"{data['recorded_score']}/100" if data["recorded_score"] is not None else None),
+        field("Care priority", risk.get("care_priority")),
+        field("Response window", risk.get("response_window")),
+        field("Where to seek care", risk.get("recommended_care_setting")),
+        field("Record completeness", "Full assessment snapshot" if data["snapshot_complete"] else "Legacy record: a full assessment was not saved. Missing details have not been reconstructed or estimated."),
+    ])]
+    if data["snapshot_complete"]:
+        emergency = risk["emergency_assessment"]
+        severity = risk["severity_evaluation"]
+        calculation = risk["health_risk_calculation"]
+        sections.extend([
+            section("Emergency assessment", [
+                field("Emergency flag at assessment", "Emergency identified" if emergency["is_emergency"] else "No emergency identified by the assessment"),
+                field("Triage summary", emergency["triage_summary"]),
+                field("Immediate actions", "\n".join(emergency["immediate_actions"]) or "No immediate actions recorded"),
+                field("Escalation reason", risk.get("escalation_reason")),
+            ]),
+            section("Symptoms and severity", [field("Overall severity", severity["severity_grade"]),
+                *[field(item["display_name"], f"{item['reported_intensity']}; {item['duration_days']} day(s); weighted score {item['weighted_severity_score']}") for item in severity["symptom_details"]]]),
+            section("Risk calculation", [
+                field("Method", calculation.get("method")), field("Limitations", calculation.get("message")),
+                *[field(item["domain"], f"{item['raw_score']}/100; weight {item['weight_percent']}%; {item['summary']}") for item in risk["domain_breakdown"]],
+            ]),
+            section("Care and monitoring steps", [field(f"Step {index + 1}", step) for index, step in enumerate(risk["preventive_next_steps"])]),
+        ])
+    else:
+        sections.append(section("Saved contributing factors", [field(item.get("factor", "Factor"), item.get("details", item.get("points"))) for item in data["contributing_factors"]]))
+    vitals = data["input_context"].get("request_snapshot", {}).get("vitals") or {}
+    if vitals:
+        labels = {"heart_rate": "Heart rate (bpm)", "spo2": "Oxygen saturation (%)", "systolic_bp": "Systolic blood pressure (mmHg)", "diastolic_bp": "Diastolic blood pressure (mmHg)", "temperature": "Temperature (C)", "respiratory_rate": "Respiratory rate (breaths/min)"}
+        sections.append(section("Measurements at assessment", [field(labels.get(key, key.replace("_", " ").title()), value) for key, value in vitals.items() if value is not None]))
+    return sections
+
+
+def create_risk_report(db: Session, actor: User, assessment_id: int) -> ReportDetail:
+    source = db.get(HealthRiskAssessment, assessment_id)
+    if source is None:
+        raise HTTPException(404, "Risk assessment not found.")
+    patient = authorize_patient(db, actor, source.user_id)
+    data = risk_record_data(source)
+    return save_report(db, actor, patient, "risk_assessment", "Risk assessment report", [
+        {"kind": "risk_assessment", "id": source.id, "recorded_at": utc_iso(source.created_at),
+         "note": "Uses the saved assessment. This report does not calculate a new risk score."},
+    ], risk_report_sections(data), data)

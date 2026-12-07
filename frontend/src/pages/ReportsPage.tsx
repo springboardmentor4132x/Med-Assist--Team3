@@ -6,6 +6,8 @@ import { ReportPreview } from "../components/ReportPreview";
 import { useAuth } from "../context/AuthContext";
 import {
   createDiseaseReport,
+  createRiskReport,
+  fetchRiskReportSources,
   fetchReport,
   fetchReports,
 } from "../services/reports";
@@ -13,7 +15,12 @@ import {
   fetchMySymptomAssessments,
   fetchPatientSymptomAssessments,
 } from "../services/symptoms";
-import type { ReportDetail, ReportListItem } from "../types/reports";
+import type {
+  ReportDetail,
+  ReportListItem,
+  ReportType,
+} from "../types/reports";
+import type { SavedRiskAssessmentItem } from "../types/risk";
 import type { IntegratedSymptomAssessmentResponse } from "../types/symptoms";
 
 export function ReportsPage() {
@@ -25,6 +32,9 @@ export function ReportsPage() {
     IntegratedSymptomAssessmentResponse[]
   >([]);
   const [assessmentId, setAssessmentId] = useState("");
+  const [kind, setKind] = useState<ReportType>("disease_prediction");
+  const [riskSources, setRiskSources] = useState<SavedRiskAssessmentItem[]>([]);
+  const [riskId, setRiskId] = useState("");
   const [reports, setReports] = useState<ReportListItem[]>([]);
   const [preview, setPreview] = useState<ReportDetail | null>(null);
   const [loading, setLoading] = useState(false);
@@ -39,22 +49,42 @@ export function ReportsPage() {
       setReports([]);
       setAssessments([]);
       setAssessmentId("");
+      setRiskSources([]);
+      setRiskId("");
       setPreview(null);
       setError("");
       setLoading(true);
       setBusy(false);
       try {
-        const [items, checks] = await Promise.all([
-          fetchReports(id),
-          isPatient
-            ? fetchMySymptomAssessments()
-            : fetchPatientSymptomAssessments(id),
-        ]);
+        const [itemsResult, checksResult, risksResult] =
+          await Promise.allSettled([
+            fetchReports(id),
+            isPatient
+              ? fetchMySymptomAssessments()
+              : fetchPatientSymptomAssessments(id),
+            fetchRiskReportSources(id, isPatient),
+          ]);
         if (request !== scope.current) return;
+        if (itemsResult.status === "rejected") throw itemsResult.reason;
+        const checks =
+          checksResult.status === "fulfilled" ? checksResult.value : [];
+        const risks =
+          risksResult.status === "fulfilled" ? risksResult.value : [];
         setPatientId(id);
-        setReports(items);
+        setReports(itemsResult.value);
         setAssessments(checks);
         setAssessmentId(checks[0] ? String(checks[0].assessment_id) : "");
+        setRiskSources(risks);
+        setRiskId(risks[0] ? String(risks[0].id) : "");
+        const failures = [
+          checksResult.status === "rejected"
+            ? "Saved symptom checks could not be loaded."
+            : "",
+          risksResult.status === "rejected"
+            ? "Risk assessment history could not be loaded."
+            : "",
+        ].filter(Boolean);
+        if (failures.length) setError(failures.join(" "));
       } catch (reason) {
         if (request === scope.current)
           setError(
@@ -77,12 +107,17 @@ export function ReportsPage() {
   }, [user?.id, isPatient, loadPatient]);
 
   async function generate() {
-    if (!assessmentId || busy) return;
+    const sourceId = kind === "disease_prediction" ? assessmentId : riskId;
+    if (!sourceId || busy) return;
     const request = scope.current;
     setBusy(true);
     setError("");
+    setPreview(null);
     try {
-      const report = await createDiseaseReport(Number(assessmentId));
+      const report =
+        kind === "disease_prediction"
+          ? await createDiseaseReport(Number(sourceId))
+          : await createRiskReport(Number(sourceId));
       if (request !== scope.current) return;
       setPreview(report);
       setReports((items) => [report, ...items].slice(0, 50));
@@ -118,6 +153,21 @@ export function ReportsPage() {
     }
   }
 
+  const sourceOptions =
+    kind === "disease_prediction"
+      ? assessments.map((item) => ({
+          id: String(item.assessment_id),
+          label: `#${item.assessment_id} · ${new Date(item.created_at).toLocaleString()} · ${item.validated_symptoms
+            .map((symptom) => symptom.name)
+            .slice(0, 3)
+            .join(", ")}`,
+        }))
+      : riskSources.map((item) => ({
+          id: String(item.id),
+          label: `#${item.id} · ${new Date(item.created_at).toLocaleString()} · ${item.status.startsWith("categorized:") ? item.risk_category : "Partial risk record"}`,
+        }));
+  const sourceValue = kind === "disease_prediction" ? assessmentId : riskId;
+
   return (
     <div className="min-h-screen bg-slate-50">
       <AppNavbar />
@@ -127,7 +177,7 @@ export function ReportsPage() {
             Health reports
           </h1>
           <p className="mt-2 max-w-2xl text-base text-slate-600">
-            Create a saved report from a symptom check. Reports preserve the
+            Create a report from saved assessment records. Reports preserve the
             information recorded when they are generated.
           </p>
         </header>
@@ -193,45 +243,69 @@ export function ReportsPage() {
               className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
             >
               <h2 className="text-lg font-semibold text-slate-950">
-                Create a disease prediction report
+                Create a health report
               </h2>
+              <div className="mt-3 max-w-md">
+                <label
+                  htmlFor="report-kind"
+                  className="mb-1 block text-sm font-semibold text-slate-700"
+                >
+                  Report type
+                </label>
+                <select
+                  id="report-kind"
+                  disabled={busy || loading}
+                  value={kind}
+                  onChange={(event) =>
+                    setKind(event.target.value as ReportType)
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-base"
+                >
+                  <option value="disease_prediction">
+                    Disease prediction report
+                  </option>
+                  <option value="risk_assessment">
+                    Risk assessment report
+                  </option>
+                </select>
+              </div>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                The prediction is generated now from the saved symptoms. An
-                earlier unsaved prediction may differ.
+                {kind === "disease_prediction"
+                  ? "The prediction is generated now from the saved symptoms. An earlier unsaved prediction may differ."
+                  : "Uses the saved risk assessment. Older records are marked incomplete when a full assessment was not stored."}
               </p>
-              {assessments.length ? (
+              {sourceOptions.length ? (
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
                   <div className="min-w-0 flex-1">
                     <label
                       htmlFor="report-assessment"
                       className="mb-1 block text-sm font-semibold text-slate-700"
                     >
-                      Saved symptom check
+                      {kind === "disease_prediction"
+                        ? "Saved symptom check"
+                        : "Saved risk assessment"}
                     </label>
                     <select
                       id="report-assessment"
-                      value={assessmentId}
-                      onChange={(event) => setAssessmentId(event.target.value)}
+                      value={sourceValue}
+                      disabled={busy || loading}
+                      onChange={(event) =>
+                        kind === "disease_prediction"
+                          ? setAssessmentId(event.target.value)
+                          : setRiskId(event.target.value)
+                      }
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-base"
                     >
-                      {assessments.map((item) => (
-                        <option
-                          key={item.assessment_id}
-                          value={item.assessment_id}
-                        >
-                          #{item.assessment_id} ·{" "}
-                          {new Date(item.created_at).toLocaleString()} ·{" "}
-                          {item.validated_symptoms
-                            .map((symptom) => symptom.name)
-                            .slice(0, 3)
-                            .join(", ")}
+                      {sourceOptions.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
                         </option>
                       ))}
                     </select>
                   </div>
                   <button
                     type="button"
-                    disabled={busy || loading || !assessmentId}
+                    disabled={busy || loading || !sourceValue}
                     onClick={() => void generate()}
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                   >
@@ -241,7 +315,9 @@ export function ReportsPage() {
                 </div>
               ) : (
                 <p className="mt-3 text-base text-slate-600">
-                  No saved symptom checks are available.
+                  {kind === "disease_prediction"
+                    ? "No saved symptom checks are available."
+                    : "No saved risk assessments are available."}
                   {isPatient && (
                     <>
                       {" "}

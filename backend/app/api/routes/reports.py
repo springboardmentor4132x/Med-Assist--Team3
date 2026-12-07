@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
 from app.models import User
-from app.schemas.reports import DiseaseReportRequest, ReportDetail, ReportListItem, ReportType
-from app.services.report_service import create_disease_report, get_report, list_reports
+from app.schemas.reports import DiseaseReportRequest, RiskReportRequest, ReportDetail, ReportListItem, ReportType
+from app.services.report_service import create_disease_report, create_risk_report, get_report, list_reports
 
 router = APIRouter(prefix="/reports", tags=["Health Reports"])
 
@@ -37,3 +37,10 @@ def get_saved_report(report_id: UUID, response: Response, db: Session = Depends(
                      actor: User = Depends(get_current_user)):
     private_response(response)
     return get_report(db, actor, str(report_id))
+
+
+@router.post("/risk-assessment", response_model=ReportDetail, status_code=201)
+def generate_risk_report(payload: RiskReportRequest, response: Response,
+                         db: Session = Depends(get_db), actor: User = Depends(get_current_user)):
+    private_response(response)
+    return create_risk_report(db, actor, payload.risk_assessment_id)

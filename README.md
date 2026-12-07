@@ -29,6 +29,8 @@ Disease reports run the current prediction model against a selected saved sympto
 
 Feature checks: `cd backend; .\.venv\Scripts\python.exe -m pytest tests/test_disease_reports.py -q` and `cd frontend; npm test -- --run src/test/ReportsPage.test.tsx`.
 
+The risk report branch adds `POST /api/v1/reports/risk-assessment` using a saved risk assessment ID. New risk assessments retain the full response and input measurements in the existing JSON context column, so no column migration is needed. Older records remain readable, with explicit missing-data notices and no reconstructed severity, emergency flags, or care advice. Reports preserve original emergency instructions and use the saved result rather than recalculating it.
+
 ## Branch Scope: `feature/login` (Person 2 — Login & Authentication)
 
 Implements the **User Management & API Security Layer** defined in the MedAssist AI architecture:
