@@ -14,6 +14,21 @@ The `development` branch includes user management, symptom analysis, disease pre
 
 The following section describes the original authentication feature branch.
 
+## Module 6: Health Reports feature branches
+
+Module 6 is developed as a branch chain, in this merge order:
+
+1. `feature/disease-prediction-reports` — patient-owned report storage, authenticated list/detail APIs, disease report generation, and the Reports screen.
+2. `feature/risk-assessment-reports` — risk report generation.
+3. `feature/patient-health-summaries` — combined patient health summaries.
+4. `feature/downloadable-reports` — report downloads.
+
+The first branch adds `POST /api/v1/reports/disease-prediction`, `GET /api/v1/reports`, and `GET /api/v1/reports/{id}`. The frontend route is `/reports`. Patients access their own reports; doctor, clinic, and admin roles follow the existing patient-record access policy. Responses use `Cache-Control: private, no-store`.
+
+Disease reports run the current prediction model against a selected saved symptom check. The source check's time and the report generation time remain distinct. Saved report contents are immutable and include the educational model limitations. Report creation accepts a source record ID rather than client-supplied prediction results. Existing databases gain the new report table through the application's normal `create_all` startup; no existing table is modified.
+
+Feature checks: `cd backend; .\.venv\Scripts\python.exe -m pytest tests/test_disease_reports.py -q` and `cd frontend; npm test -- --run src/test/ReportsPage.test.tsx`.
+
 ## Branch Scope: `feature/login` (Person 2 — Login & Authentication)
 
 Implements the **User Management & API Security Layer** defined in the MedAssist AI architecture:

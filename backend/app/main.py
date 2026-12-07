@@ -17,6 +17,7 @@ from app.api.routes.risk_categorization import router as risk_categorization_rou
 from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes import medical_history
 from app.api.routes.health_risk import router as health_risk_router
+from app.api.routes.reports import router as reports_router
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
@@ -76,6 +77,7 @@ def create_app(
     app.include_router(emergency_router, prefix="/api/v1")
     app.include_router(risk_categorization_router, prefix="/api/v1")
     app.include_router(recommendations_router, prefix="/api/v1")
+    app.include_router(reports_router, prefix="/api/v1")
     return app
 
 

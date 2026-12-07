@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   ClipboardList,
+  FileText,
   HeartPulse,
   LayoutDashboard,
   LogOut,
@@ -29,6 +30,7 @@ export function AppNavbar() {
       ? { to: "/medical-history", label: "Health history", icon: ClipboardList }
       : { to: "/patient-history", label: "Patient Records", icon: ClipboardList },
     { to: "/profile", label: "My profile", icon: UserIcon },
+    { to: "/reports", label: "Reports", icon: FileText },
   ];
 
   async function handleLogout() {
@@ -62,7 +64,7 @@ export function AppNavbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -85,12 +87,12 @@ export function AppNavbar() {
         </nav>
 
         {/* User & Sign Out (Desktop) */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <div className="hidden text-right xl:block">
-            <p className="max-w-[180px] truncate text-sm font-semibold text-slate-800">
+        <div className="hidden items-center gap-3 xl:flex">
+          <div className="hidden text-right 2xl:block">
+            <p className="max-w-[110px] truncate text-sm font-semibold text-slate-800">
               {user.full_name}
             </p>
-            <p className="max-w-[160px] truncate text-sm text-slate-500">
+            <p className="max-w-[110px] truncate text-sm text-slate-500">
               {user.email}
             </p>
           </div>
@@ -109,7 +111,7 @@ export function AppNavbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <span className="hidden rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-sm font-semibold capitalize text-teal-800 sm:inline-flex">
             {user.role}
           </span>
@@ -128,7 +130,7 @@ export function AppNavbar() {
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div id="mobile-navigation" className="border-t border-slate-200 bg-white px-4 pb-4 pt-3 lg:hidden">
+        <div id="mobile-navigation" className="border-t border-slate-200 bg-white px-4 pb-4 pt-3 xl:hidden">
           <div className="mb-3 rounded-xl bg-slate-50 px-3 py-2">
             <p className="break-words text-sm font-semibold text-slate-800">{user.full_name}</p>
             <p className="break-all text-sm text-slate-600">{user.email}</p>

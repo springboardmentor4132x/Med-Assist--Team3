@@ -1,0 +1,24 @@
+export type ReportType = "disease_prediction";
+
+export interface ReportListItem {
+  id: string;
+  patient_id: number;
+  report_type: ReportType;
+  title: string;
+  created_at: string;
+}
+
+export interface ReportDetail extends ReportListItem {
+  schema_version: number;
+  clinical_validation: false;
+  clinical_disclaimer: string;
+  patient: { id: number; full_name: string };
+  sources: {
+    kind: string;
+    id: number | string;
+    recorded_at: string;
+    note: string;
+  }[];
+  sections: { title: string; fields: { label: string; value: string }[] }[];
+  data: Record<string, unknown>;
+}
