@@ -28,6 +28,8 @@ def test_summary_combines_dated_records_and_freezes_history(client: TestClient):
     assert all(source["recorded_at"].endswith("Z") or source["recorded_at"].endswith("+00:00") for source in summary["sources"])
     assert "different checks" in str(summary["sections"])
     assert "Emergency identified" in str(summary["sections"])
+    assert summary["sections"][1]["title"] == "Latest recorded care priority"
+    assert "Critical" in str(summary["sections"][1]["fields"])
     assert "Recorded medicine" in str(summary["sections"])
     assert client.put("/api/v1/medical-history/me", headers=headers, json={"allergies": []}).status_code == 200
     assert client.get("/api/v1/reports/" + summary["id"], headers=headers).json() == summary

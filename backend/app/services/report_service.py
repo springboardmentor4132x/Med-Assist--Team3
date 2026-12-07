@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.models import HealthReport, HealthRiskAssessment, MedicalHistory, RecommendationPlan, SymptomSubmission, User, UserRole
 from app.schemas.disease_prediction import ComprehensivePredictionResponse
-from app.schemas.reports import ReportDetail, ReportListItem
+from app.schemas.reports import ReportDetail, ReportListItem, ReportSourceItem
+from app.schemas.symptoms import ValidatedSymptom
 from app.schemas.risk_categorization import RiskCategorizationResponse
 from app.schemas.medical_history import MedicalHistoryResponse
 from app.services.disease_ml_service import PredictionModelUnavailable, predict_comprehensive_assessment
@@ -50,10 +51,13 @@ def list_text(values: list[Any] | None) -> str:
 
 
 def serialize_report(record: HealthReport) -> ReportDetail:
-    return ReportDetail(
-        id=record.id, patient_id=record.patient_id, report_type=record.report_type,
-        title=record.title, created_at=utc_iso(record.created_at), **record.payload,
-    )
+    try:
+        return ReportDetail(
+            id=record.id, patient_id=record.patient_id, report_type=record.report_type,
+            title=record.title, created_at=utc_iso(record.created_at), **record.payload,
+        )
+    except (ValidationError, TypeError) as exc:
+        raise HTTPException(409, "This saved report is incomplete. Generate a new report from the original records.") from exc
 
 
 def save_report(db: Session, actor: User, patient: User, report_type: str, title: str,
@@ -91,14 +95,25 @@ def list_reports(db: Session, actor: User, patient_id: int, report_type: str | N
                            title=row.title, created_at=utc_iso(row.created_at)) for row in records]
 
 
+def saved_symptoms(source: SymptomSubmission) -> list[dict[str, Any]]:
+    symptoms = source.symptoms or []
+    if not symptoms:
+        raise HTTPException(409, "This saved assessment contains no symptoms.")
+    try:
+        if not isinstance(symptoms, list):
+            raise TypeError("Invalid saved symptom list")
+        symptoms = [ValidatedSymptom.model_validate(item).model_dump(mode="json") for item in symptoms]
+    except (ValidationError, TypeError) as exc:
+        raise HTTPException(409, "This saved symptom check is incomplete. Run a new symptom check before reporting it.") from exc
+    return symptoms
+
+
 def create_disease_report(db: Session, actor: User, assessment_id: int) -> ReportDetail:
     source = db.get(SymptomSubmission, assessment_id)
     if source is None:
         raise HTTPException(404, "Symptom assessment not found.")
     patient = authorize_patient(db, actor, source.user_id)
-    symptoms = source.symptoms or []
-    if not symptoms:
-        raise HTTPException(409, "This saved assessment contains no symptoms.")
+    symptoms = saved_symptoms(source)
     try:
         prediction = ComprehensivePredictionResponse.model_validate(
             predict_comprehensive_assessment([item["symptom_id"] for item in symptoms])
@@ -128,6 +143,8 @@ def create_disease_report(db: Session, actor: User, assessment_id: int) -> Repor
 
 def risk_record_data(source: HealthRiskAssessment) -> dict[str, Any]:
     context = deepcopy(source.input_context or {})
+    if not isinstance(context, dict):
+        raise HTTPException(409, "This saved risk record is incomplete. Run a new risk assessment before reporting it.")
     snapshot = context.get("assessment_snapshot")
     if snapshot is not None:
         try:
@@ -148,14 +165,19 @@ def risk_record_data(source: HealthRiskAssessment) -> dict[str, Any]:
 
 def risk_report_sections(data: dict[str, Any]) -> list[dict]:
     risk = data["assessment"] or {}
+    emergency = risk.get("emergency_assessment") or {}
+    urgent_steps = (emergency.get("immediate_actions") or risk.get("preventive_next_steps") or []) if emergency.get("is_emergency") else []
+    score = risk.get("composite_risk_score", data["recorded_score"])
     sections = [section("Care priority", [
         field("Recorded risk category", data["recorded_category"]),
-        field("Recorded score", f"{data['recorded_score']}/100" if data["recorded_score"] is not None else None),
+        field("Composite risk score" if data["snapshot_complete"] else "Recorded score", f"{score}/100" if score is not None else None),
         field("Care priority", risk.get("care_priority")),
         field("Response window", risk.get("response_window")),
         field("Where to seek care", risk.get("recommended_care_setting")),
         field("Record completeness", "Full assessment snapshot" if data["snapshot_complete"] else "Legacy record: a full assessment was not saved. Missing details have not been reconstructed or estimated."),
     ])]
+    if urgent_steps:
+        sections[0]["fields"].insert(3, field("Recorded urgent next steps", "\n".join(urgent_steps)))
     if data["snapshot_complete"]:
         emergency = risk["emergency_assessment"]
         severity = risk["severity_evaluation"]
@@ -164,7 +186,7 @@ def risk_report_sections(data: dict[str, Any]) -> list[dict]:
             section("Emergency assessment", [
                 field("Emergency flag at assessment", "Emergency identified" if emergency["is_emergency"] else "No emergency identified by the assessment"),
                 field("Triage summary", emergency["triage_summary"]),
-                field("Immediate actions", "\n".join(emergency["immediate_actions"]) or "No immediate actions recorded"),
+                field("Immediate actions", "\n".join(emergency["immediate_actions"] or urgent_steps) or "No immediate actions recorded"),
                 field("Escalation reason", risk.get("escalation_reason")),
             ]),
             section("Symptoms and severity", [field("Overall severity", severity["severity_grade"]),
@@ -182,6 +204,24 @@ def risk_report_sections(data: dict[str, Any]) -> list[dict]:
         labels = {"heart_rate": "Heart rate (bpm)", "spo2": "Oxygen saturation (%)", "systolic_bp": "Systolic blood pressure (mmHg)", "diastolic_bp": "Diastolic blood pressure (mmHg)", "temperature": "Temperature (C)", "respiratory_rate": "Respiratory rate (breaths/min)"}
         sections.append(section("Measurements at assessment", [field(labels.get(key, key.replace("_", " ").title()), value) for key, value in vitals.items() if value is not None]))
     return sections
+
+
+def list_report_sources(db: Session, actor: User, patient_id: int, kind: str,
+                         limit: int, offset: int) -> list[ReportSourceItem]:
+    authorize_patient(db, actor, patient_id)
+    model = SymptomSubmission if kind == "symptom_assessment" else HealthRiskAssessment
+    rows = db.scalars(select(model).where(model.user_id == patient_id)
+                      .order_by(model.created_at.desc(), model.id.desc()).offset(offset).limit(limit)).all()
+    result = []
+    for row in rows:
+        if kind == "symptom_assessment":
+            items = row.symptoms if isinstance(row.symptoms, list) else []
+            names = [str(item.get("name") or item.get("symptom_id") or "Unknown symptom") for item in items[:3] if isinstance(item, dict)]
+            label = ", ".join(names) or "Saved symptom check"
+        else:
+            label = row.status.split(":", 1)[1].title() if row.status.startswith("categorized:") else "Partial risk record"
+        result.append(ReportSourceItem(id=row.id, kind=kind, recorded_at=utc_iso(row.created_at), label=label))
+    return result
 
 
 def create_risk_report(db: Session, actor: User, assessment_id: int) -> ReportDetail:
@@ -227,21 +267,33 @@ def create_patient_summary(db: Session, actor: User, patient_id: int) -> ReportD
                      .order_by(RecommendationPlan.created_at.desc(), RecommendationPlan.id.desc()).limit(1))
     counts = {key: db.scalar(select(func.count()).select_from(model).where(model.user_id == patient_id)) or 0
               for key, model in (("symptom_checks", SymptomSubmission), ("risk_assessments", HealthRiskAssessment), ("care_plans", RecommendationPlan))}
+    risk_data = risk_record_data(risk) if risk else None
     sections = [section("Summary context", [
         field("Scope", "A snapshot of the available records at generation time. Sources may come from different checks; each source is dated."),
         *[field(key.replace("_", " ").title(), value) for key, value in counts.items()],
-    ]), history_section(history_data)]
+    ])]
+    if risk:
+        priority = risk_report_sections(risk_data)[0]
+        priority["title"] = "Latest recorded care priority"
+        priority["fields"].insert(0, field("Assessment recorded at", utc_iso(risk.created_at)))
+        sections.append(priority)
+    sections.append(history_section(history_data))
     sources = []
     if history:
         sources.append({"kind": "medical_history", "id": history.id, "recorded_at": utc_iso(history.updated_at), "note": "Health history as recorded when this summary was generated."})
     check_data = []
     for check in checks:
         sources.append({"kind": "symptom_assessment", "id": check.id, "recorded_at": utc_iso(check.created_at), "note": "Saved symptom check; up to five recent checks are included."})
-        check_data.append({"id": check.id, "created_at": utc_iso(check.created_at), "symptoms": deepcopy(check.symptoms), "correlation_summary": deepcopy(check.correlation_summary)})
+        check_data.append({"id": check.id, "created_at": utc_iso(check.created_at), "symptoms": saved_symptoms(check), "correlation_summary": deepcopy(check.correlation_summary)})
     sections.append(section("Recent symptom checks", [field(f"Check #{item['id']} · {item['created_at']}", list_text([f"{symptom['name']} ({symptom['severity']}, {symptom['duration_days']} days)" for symptom in item["symptoms"]])) for item in check_data] or [field("Symptom checks", "Not recorded")]))
     disease_data = None
     if disease:
-        disease_data = {"report_id": disease.id, "created_at": utc_iso(disease.created_at), "prediction": deepcopy(disease.payload["data"]["prediction"])}
+        try:
+            saved = serialize_report(disease)
+            prediction_snapshot = ComprehensivePredictionResponse.model_validate(saved.data.get("prediction")).model_dump(mode="json")
+        except ValidationError as exc:
+            raise HTTPException(409, "The latest saved disease prediction is incomplete. Generate a new disease prediction report before creating a summary.") from exc
+        disease_data = {"report_id": disease.id, "created_at": utc_iso(disease.created_at), "prediction": prediction_snapshot}
         prediction = disease_data["prediction"]
         sections.append(section("Latest saved disease prediction report", [
             field("Possible condition", prediction["classification"]["display_name"]),
@@ -251,10 +303,9 @@ def create_patient_summary(db: Session, actor: User, patient_id: int) -> ReportD
         sources.append({"kind": "disease_prediction_report", "id": disease.id, "recorded_at": utc_iso(disease.created_at), "note": "Most recent saved disease report; it may concern a different check than the latest risk assessment."})
     else:
         sections.append(section("Latest saved disease prediction report", [field("Disease report", "Not recorded. Generate a disease prediction report from a saved symptom check to include it.")]))
-    risk_data = risk_record_data(risk) if risk else None
     if risk:
         sources.append({"kind": "risk_assessment", "id": risk.id, "recorded_at": utc_iso(risk.created_at), "note": "Most recent saved risk assessment. It may concern a different check than the disease report."})
-        sections.extend(risk_report_sections(risk_data))
+        sections.extend(risk_report_sections(risk_data)[1:])
     else:
         sections.append(section("Latest risk assessment", [field("Risk assessment", "Not recorded")]))
     plan_data = deepcopy(plan.plan_payload) if plan else None

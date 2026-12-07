@@ -9,6 +9,16 @@ export interface ReportListItem {
   created_at: string;
 }
 
+export type ReportFormat = "pdf" | "html" | "json";
+export type ReportSourceKind = "symptom_assessment" | "risk_assessment";
+
+export interface ReportSourceItem {
+  id: number;
+  kind: ReportSourceKind;
+  recorded_at: string;
+  label: string;
+}
+
 export interface ReportDetail extends ReportListItem {
   schema_version: number;
   clinical_validation: false;

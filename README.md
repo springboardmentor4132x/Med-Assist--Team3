@@ -33,6 +33,16 @@ The risk report branch adds `POST /api/v1/reports/risk-assessment` using a saved
 
 The patient summary branch adds `POST /api/v1/reports/patient-summary` with an optional patient ID (defaults to the signed-in patient). It snapshots current health history, up to five recent symptom checks, the latest saved disease report, the latest risk assessment, and the latest care plan. Every included source is dated independently; records are not presented as belonging to the same visit. Missing records are marked as not recorded. Creating a summary does not create an empty medical history or rerun a model.
 
+The downloads branch adds `GET /api/v1/reports/{id}/download?format=pdf|html|json` and download controls in the report preview. PDF and printable HTML contain the readable report fields; JSON includes the full saved snapshot. Downloads are generated in memory and require the same patient/provider permissions as report viewing, with private/no-store responses and safe filenames. Binary downloads share access-token refresh with the existing JSON client. HTML escapes all user text and disables scripts and remote resources.
+
+PDF exports use the embedded Bitstream Vera fonts bundled with ReportLab, escape markup, wrap long content, and include page numbers. Some scripts are outside that font's character coverage: the API returns a visible error instead of replacing characters, and HTML/JSON downloads preserve the original Unicode text. Oversized PDF exports return an error directing the user to HTML/JSON. Install the updated `backend/requirements.txt` before starting this branch.
+
+Module 6 backend checks: `.\.venv\Scripts\python.exe -m pytest tests/test_disease_reports.py tests/test_risk_reports.py tests/test_patient_summaries.py tests/test_report_downloads.py tests/test_report_audit_fixes.py -q` from `backend/`. Run `npm test` and `npm run build` from `frontend/` for UI, authentication/download regression checks, and the production build.
+
+Validation on the completed branch chain: 128 backend tests and 40 frontend tests passed, the production build passed, and `pip check` reported no broken requirements. Synthetic disease, risk, and patient-summary PDFs were rendered and visually inspected across all pages. The local browser access host was unavailable, so rendered desktop/mobile viewport checks remain unverified. Report interactions and responsive source layouts were checked independently.
+
+The final Module 6 audit adds paginated report and source history, with `GET /api/v1/reports/sources?kind=symptom_assessment|risk_assessment&patient_id=...&limit=...&offset=...`. Source timestamps are returned in UTC. The Reports screen can load older pages and retry source failures without describing an unavailable service as an empty history. Concurrent authenticated requests share one token refresh, and pending requests cannot restore or deliver a previous session after accounts change. New risk reports preserve the original decimal composite score and surface saved urgent next steps near the care priority. Incomplete saved data returns an actionable HTTP 409 rather than an unhandled error. Existing report snapshots remain unchanged.
+
 ## Branch Scope: `feature/login` (Person 2 — Login & Authentication)
 
 Implements the **User Management & API Security Layer** defined in the MedAssist AI architecture:
