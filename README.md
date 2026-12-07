@@ -31,6 +31,8 @@ Feature checks: `cd backend; .\.venv\Scripts\python.exe -m pytest tests/test_dis
 
 The risk report branch adds `POST /api/v1/reports/risk-assessment` using a saved risk assessment ID. New risk assessments retain the full response and input measurements in the existing JSON context column, so no column migration is needed. Older records remain readable, with explicit missing-data notices and no reconstructed severity, emergency flags, or care advice. Reports preserve original emergency instructions and use the saved result rather than recalculating it.
 
+The patient summary branch adds `POST /api/v1/reports/patient-summary` with an optional patient ID (defaults to the signed-in patient). It snapshots current health history, up to five recent symptom checks, the latest saved disease report, the latest risk assessment, and the latest care plan. Every included source is dated independently; records are not presented as belonging to the same visit. Missing records are marked as not recorded. Creating a summary does not create an empty medical history or rerun a model.
+
 ## Branch Scope: `feature/login` (Person 2 — Login & Authentication)
 
 Implements the **User Management & API Security Layer** defined in the MedAssist AI architecture:

@@ -6,6 +6,7 @@ import { ReportsPage } from "../pages/ReportsPage";
 import {
   createDiseaseReport,
   createRiskReport,
+  createPatientSummary,
   fetchRiskReportSources,
   fetchReports,
 } from "../services/reports";
@@ -20,6 +21,7 @@ vi.mock("../context/AuthContext", () => ({
 vi.mock("../services/reports", () => ({
   createDiseaseReport: vi.fn(),
   createRiskReport: vi.fn(),
+  createPatientSummary: vi.fn(),
   fetchRiskReportSources: vi.fn(),
   fetchReports: vi.fn(),
   fetchReport: vi.fn(),
@@ -156,4 +158,32 @@ it("keeps saved reports and disease generation available if risk history fails",
     screen.getByRole("button", { name: /open disease prediction report/i }),
   ).toBeVisible();
   expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
+});
+
+it("creates a patient summary even when there are no saved assessments", async () => {
+  vi.mocked(fetchMySymptomAssessments).mockResolvedValue([]);
+  vi.mocked(createPatientSummary).mockResolvedValue({
+    ...reportFixture,
+    report_type: "patient_summary",
+    title: "Patient health summary",
+  });
+  render(
+    <MemoryRouter>
+      <ReportsPage />
+    </MemoryRouter>,
+  );
+  await userEvent.selectOptions(
+    await screen.findByRole("combobox", { name: "Report type" }),
+    "patient_summary",
+  );
+  expect(
+    screen.queryByRole("combobox", { name: "Saved symptom check" }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Generate report" }),
+  );
+  expect(createPatientSummary).toHaveBeenCalledWith(1);
+  expect(await screen.findByRole("article")).toHaveTextContent(
+    "Patient health summary",
+  );
 });

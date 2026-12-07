@@ -1,4 +1,5 @@
-export type ReportType = "disease_prediction" | "risk_assessment";
+export type ReportType =
+  "disease_prediction" | "risk_assessment" | "patient_summary";
 
 export interface ReportListItem {
   id: string;

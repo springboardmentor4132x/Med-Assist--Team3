@@ -10,6 +10,13 @@ export function fetchReport(id: string): Promise<ReportDetail> {
   return authorizedFetch(`/api/v1/reports/${encodeURIComponent(id)}`);
 }
 
+export function createPatientSummary(patientId: number): Promise<ReportDetail> {
+  return authorizedFetch("/api/v1/reports/patient-summary", {
+    method: "POST",
+    body: JSON.stringify({ patient_id: patientId }),
+  });
+}
+
 export function createDiseaseReport(
   assessmentId: number,
 ): Promise<ReportDetail> {
