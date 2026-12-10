@@ -1,4 +1,5 @@
 import { authorizedFetch } from "./api";
+import type { HealthcareInsights } from "../types/analytics";
 import type { AnalyticsFilters, DiseaseAnalytics } from "../types/analytics";
 import type { SymptomAnalytics } from "../types/analytics";
 
@@ -12,6 +13,11 @@ export function analyticsParams(filters: AnalyticsFilters): string {
     params.set("patient_id", String(filters.patient_id));
   return params.toString();
 }
+
+export const fetchHealthcareInsights = (filters: AnalyticsFilters) =>
+  authorizedFetch<HealthcareInsights>(
+    `/api/v1/analytics/healthcare-insights?${analyticsParams(filters)}`,
+  );
 export const fetchDiseaseAnalytics = (filters: AnalyticsFilters) =>
   authorizedFetch<DiseaseAnalytics>(
     `/api/v1/analytics/disease-predictions?${analyticsParams(filters)}`,

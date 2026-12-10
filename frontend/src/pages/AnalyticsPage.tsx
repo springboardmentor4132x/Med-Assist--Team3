@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AppNavbar } from "../components/AppNavbar";
 import { DiseaseAnalyticsPanel } from "../components/DiseaseAnalyticsPanel";
 import { SymptomAnalyticsPanel } from "../components/SymptomAnalyticsPanel";
+import { HealthcareInsightsPanel } from "../components/HealthcareInsightsPanel";
 import { useAuth } from "../context/AuthContext";
 import type { AnalyticsFilters } from "../types/analytics";
 
@@ -188,6 +189,11 @@ function AnalyticsWorkspace({
             />
             <SymptomAnalyticsPanel
               key={`symptoms:${JSON.stringify(filters)}`}
+              filters={filters}
+              revision={revision}
+            />
+            <HealthcareInsightsPanel
+              key={`healthcare:${JSON.stringify(filters)}`}
               filters={filters}
               revision={revision}
             />

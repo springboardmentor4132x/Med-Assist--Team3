@@ -9,6 +9,8 @@ from app.api.deps import get_current_user, get_db
 from app.models import User
 from app.schemas.analytics import DiseaseAnalytics, SymptomAnalytics
 from app.services.analytics_service import AnalyticsQuery, disease_analytics, symptom_analytics, resolve_query
+from app.schemas.analytics import HealthcareInsights
+from app.services.healthcare_analytics_service import healthcare_insights
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
@@ -37,3 +39,10 @@ def get_symptom_analytics(response: Response, query: AnalyticsQuery = Depends(an
                           db: Session = Depends(get_db)):
     private_response(response)
     return symptom_analytics(db, query)
+
+
+@router.get("/healthcare-insights", response_model=HealthcareInsights)
+def get_healthcare_insights(response: Response, query: AnalyticsQuery = Depends(analytics_query),
+                            db: Session = Depends(get_db)):
+    private_response(response)
+    return healthcare_insights(db, query)

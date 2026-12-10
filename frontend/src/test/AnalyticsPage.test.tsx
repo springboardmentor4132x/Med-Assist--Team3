@@ -9,6 +9,9 @@ import type { DiseaseAnalytics } from "../types/analytics";
 let user = { id: 1, role: "patient" };
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ user }) }));
 vi.mock("../components/AppNavbar", () => ({ AppNavbar: () => null }));
+vi.mock("../components/HealthcareInsightsPanel", () => ({
+  HealthcareInsightsPanel: () => null,
+}));
 vi.mock("../services/analytics", () => ({
   fetchDiseaseAnalytics: vi.fn(),
   fetchSymptomAnalytics: vi.fn(async () => ({

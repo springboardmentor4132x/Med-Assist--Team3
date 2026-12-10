@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, HttpUrl
 
 
 class AnalyticsPeriod(BaseModel):
@@ -52,3 +52,43 @@ class SymptomAnalytics(AnalyticsBase):
     categories: list[CountItem]
     severities: list[CountItem]
     daily: list[DailyCount]
+
+
+class PopulationIndicator(BaseModel):
+    id: str
+    topic: str
+    question: str
+    response: str
+    percent: float = Field(ge=0, le=100)
+    states_in_summary: int
+    source_footnote: str
+
+
+class PopulationReference(BaseModel):
+    source: str
+    source_url: HttpUrl
+    year: int
+    geography: str
+    population: str
+    statistic: str
+    use: str
+    retrieved_at: datetime
+    license: str
+    license_url: HttpUrl
+    indicators: list[PopulationIndicator]
+
+
+class HealthcareInsights(AnalyticsBase):
+    risk_records: int
+    categorized_records: int
+    full_risk_snapshots: int
+    legacy_risk_records: int
+    uncategorized_risk_records: int
+    invalid_risk_records: int
+    emergency_flags: int
+    care_plans: int
+    risk_categories: list[CountItem]
+    specialists: list[CountItem]
+    daily_care_plans: list[DailyCount]
+    population_reference: PopulationReference | None
+    population_reference_error: str | None
