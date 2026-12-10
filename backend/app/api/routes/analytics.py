@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
 from app.models import User
-from app.schemas.analytics import DiseaseAnalytics
-from app.services.analytics_service import AnalyticsQuery, disease_analytics, resolve_query
+from app.schemas.analytics import DiseaseAnalytics, SymptomAnalytics
+from app.services.analytics_service import AnalyticsQuery, disease_analytics, symptom_analytics, resolve_query
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
@@ -30,3 +30,10 @@ def get_disease_analytics(response: Response, query: AnalyticsQuery = Depends(an
                           db: Session = Depends(get_db)):
     private_response(response)
     return disease_analytics(db, query)
+
+
+@router.get("/symptom-trends", response_model=SymptomAnalytics)
+def get_symptom_analytics(response: Response, query: AnalyticsQuery = Depends(analytics_query),
+                          db: Session = Depends(get_db)):
+    private_response(response)
+    return symptom_analytics(db, query)

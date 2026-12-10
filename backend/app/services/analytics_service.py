@@ -9,9 +9,10 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import HealthReport, User
-from app.schemas.analytics import AnalyticsPeriod, AnalyticsScope, DiseaseAnalytics
+from app.models import HealthReport, SymptomSubmission, User
+from app.schemas.analytics import AnalyticsPeriod, AnalyticsScope, DiseaseAnalytics, SymptomAnalytics
 from app.schemas.disease_prediction import ComprehensivePredictionResponse
+from app.schemas.symptoms import ValidatedSymptom
 from app.services.report_service import authorize_patient
 
 
@@ -106,3 +107,40 @@ def disease_analytics(db: Session, query: AnalyticsQuery) -> DiseaseAnalytics:
         "Possible conditions are model outputs, not confirmed diagnoses or disease prevalence. Clinical accuracy has not been established.",
     ]), saved_reports=total, distinct_checks=len(represented), repeated_reports=valid-len(represented),
         invalid_reports=invalid, conditions=counts(conditions, labels), daily=daily_counts(query, days))
+
+
+def symptom_analytics(db: Session, query: AnalyticsQuery) -> SymptomAnalytics:
+    statement = record_query(SymptomSubmission, query, SymptomSubmission.user_id).order_by(
+        SymptomSubmission.created_at.desc(), SymptomSubmission.id.desc())
+    total = invalid = valid = 0
+    symptoms, categories, severities, days, labels = Counter(), Counter(), Counter(), Counter(), {}
+    severity_rank = {"mild": 1, "moderate": 2, "severe": 3}
+    for check in db.scalars(statement.execution_options(yield_per=200)):
+        total += 1
+        try:
+            if not isinstance(check.symptoms, list) or not check.symptoms:
+                raise ValueError("Missing saved symptoms")
+            unique = {}
+            for saved in check.symptoms:
+                item = ValidatedSymptom.model_validate(saved)
+                if not item.symptom_id.strip() or not item.name.strip():
+                    raise ValueError("Missing symptom identity")
+                previous = unique.get(item.symptom_id)
+                if previous is None or severity_rank[item.severity] > severity_rank[previous.severity]:
+                    unique[item.symptom_id] = item
+        except (ValidationError, TypeError, ValueError, KeyError):
+            invalid += 1
+            continue
+        valid += 1
+        days[check.created_at.date()] += 1
+        for item in unique.values():
+            symptoms[item.symptom_id] += 1
+            labels.setdefault(item.symptom_id, item.name)
+            categories[item.category] += 1
+            severities[item.severity] += 1
+    return SymptomAnalytics(**query.base([
+        "Dates refer to saved symptom check submission times in UTC; days without saved checks have zero activity, not zero symptoms.",
+        "Each symptom is counted at most once per check. If a stored check repeats a symptom, its highest recorded severity is used.",
+        "Severity and category counts describe symptom mentions, not overall patient severity. Activity does not establish improvement or deterioration.",
+    ]), saved_checks=total, valid_checks=valid, invalid_checks=invalid, symptom_mentions=sum(symptoms.values()),
+        symptoms=counts(symptoms, labels), categories=counts(categories), severities=counts(severities), daily=daily_counts(query, days))

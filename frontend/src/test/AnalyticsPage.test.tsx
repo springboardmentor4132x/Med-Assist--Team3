@@ -9,7 +9,20 @@ import type { DiseaseAnalytics } from "../types/analytics";
 let user = { id: 1, role: "patient" };
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ user }) }));
 vi.mock("../components/AppNavbar", () => ({ AppNavbar: () => null }));
-vi.mock("../services/analytics", () => ({ fetchDiseaseAnalytics: vi.fn() }));
+vi.mock("../services/analytics", () => ({
+  fetchDiseaseAnalytics: vi.fn(),
+  fetchSymptomAnalytics: vi.fn(async () => ({
+    ...emptyDiseaseAnalytics,
+    notes: [],
+    saved_checks: 0,
+    valid_checks: 0,
+    invalid_checks: 0,
+    symptom_mentions: 0,
+    symptoms: [],
+    categories: [],
+    severities: [],
+  })),
+}));
 export const emptyDiseaseAnalytics: DiseaseAnalytics = {
   generated_at: "2026-12-10T00:00:00Z",
   period: {
@@ -88,7 +101,7 @@ it("applies inclusive UTC dates and exposes exact daily counts", async () => {
   );
   await screen.findByText("Example possible condition");
   await actions.click(
-    screen.getByRole("button", { name: "View daily values" }),
+    screen.getAllByRole("button", { name: "View daily values" })[0],
   );
   expect(screen.getByRole("table")).toHaveTextContent("2026-12-01");
   expect(screen.getByRole("img")).toHaveAccessibleName(

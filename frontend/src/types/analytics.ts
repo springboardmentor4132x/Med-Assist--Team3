@@ -27,3 +27,14 @@ export interface DiseaseAnalytics extends AnalyticsBase {
   conditions: CountItem[];
   daily: DailyCount[];
 }
+
+export interface SymptomAnalytics extends AnalyticsBase {
+  saved_checks: number;
+  valid_checks: number;
+  invalid_checks: number;
+  symptom_mentions: number;
+  symptoms: CountItem[];
+  categories: CountItem[];
+  severities: CountItem[];
+  daily: DailyCount[];
+}

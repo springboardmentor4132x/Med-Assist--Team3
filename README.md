@@ -12,6 +12,8 @@ The `/analytics` workspace uses inclusive UTC date filters (up to 366 days), aut
 
 Focused checks: `python -m pytest tests/test_disease_analytics.py -q` in `backend`, and `npm test -- --run src/test/AnalyticsPage.test.tsx` plus `npm run build` in `frontend`.
 
+`GET /api/v1/analytics/symptom-trends` aggregates saved symptom checks by submission date, including zero-activity UTC days, symptom frequencies, categories, and recorded symptom severities. A symptom contributes once per check (highest recorded severity if duplicated). Incomplete checks are counted separately and excluded from trends. Zero saved activity does not mean symptoms were absent, and severity counts do not imply patient recovery or deterioration. Check with `python -m pytest tests/test_symptom_analytics.py -q` and the symptom panel UI tests.
+
 ## Integrated Modules 1-5
 
 The `development` branch includes user management, symptom analysis, disease prediction, risk assessment, and healthcare/preventive/lifestyle/follow-up recommendations. This is an educational prototype; clinical accuracy has not been established.
