@@ -75,3 +75,41 @@ export interface HealthcareInsights extends AnalyticsBase {
   population_reference: PopulationReference | null;
   population_reference_error: string | null;
 }
+
+export interface DurationSummary {
+  mean_ms: number | null;
+  p50_ms: number | null;
+  p95_ms: number | null;
+}
+export interface SystemPerformance extends DurationSummary {
+  generated_at: string;
+  worker_id: string;
+  process_started_at: string;
+  uptime_seconds: number;
+  window_minutes: number;
+  observation_seconds: number;
+  sample_capacity: number;
+  sample_limited: boolean;
+  capacity_drops_since_start: number;
+  requests: number;
+  client_errors: number;
+  server_errors: number;
+  server_error_percent: number | null;
+  requests_per_minute: number | null;
+  statuses: CountItem[];
+  endpoints: (DurationSummary & {
+    method: string;
+    route: string;
+    requests: number;
+    server_errors: number;
+  })[];
+  other_endpoint_requests: number;
+  readiness: {
+    database: "available" | "unavailable";
+    model_artifacts: "verified" | "unavailable";
+    model_name: string | null;
+    status: "available" | "degraded";
+    note: string;
+  };
+  notes: string[];
+}

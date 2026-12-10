@@ -24,6 +24,8 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.db.init_db import init_db
 from app.db.session import engine
+from app.core.performance import PerformanceMiddleware
+from app.services.performance_service import PerformanceStore
 
 
 def create_app(
@@ -52,6 +54,8 @@ def create_app(
         lifespan=lifespan,
     )
 
+    app.state.performance_monitor = PerformanceStore()
+    app.add_middleware(PerformanceMiddleware, monitor=app.state.performance_monitor)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
