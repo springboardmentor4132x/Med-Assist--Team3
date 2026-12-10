@@ -2,6 +2,16 @@
 
 Repository for **Team 3** implementing the **MedAssist AI** platform.
 
+## Module 7: Analytics Dashboard
+
+The Module 7 branch chain merges in this order: `feature/disease-prediction-analytics`, `feature/symptom-trend-analysis`, `feature/healthcare-insights`, and `feature/system-performance-monitoring`.
+
+The `/analytics` workspace uses inclusive UTC date filters (up to 366 days), authenticated private/no-store APIs, and explicit empty/error/retry states. Patients see their own records; doctors and clinics select an authorized patient using the existing patient-record access policy. Only administrators can request platform-wide aggregates. A changed account or patient scope discards stale responses. Charts include exact daily values in accessible tables and responsive controls.
+
+`GET /api/v1/analytics/disease-predictions` counts saved disease prediction reports by report generation date. Each symptom check contributes its latest valid report in the selected period once; repeated reports and incomplete snapshots are reported separately. These counts do not include unsaved prediction requests and are not confirmed diagnoses, prevalence, clinical accuracy, or patient outcomes. No prediction model runs during analytics requests.
+
+Focused checks: `python -m pytest tests/test_disease_analytics.py -q` in `backend`, and `npm test -- --run src/test/AnalyticsPage.test.tsx` plus `npm run build` in `frontend`.
+
 ## Integrated Modules 1-5
 
 The `development` branch includes user management, symptom analysis, disease prediction, risk assessment, and healthcare/preventive/lifestyle/follow-up recommendations. This is an educational prototype; clinical accuracy has not been established.
