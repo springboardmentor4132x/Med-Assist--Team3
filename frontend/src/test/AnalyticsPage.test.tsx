@@ -9,6 +9,11 @@ import type { DiseaseAnalytics } from "../types/analytics";
 let user = { id: 1, role: "patient" };
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ user }) }));
 vi.mock("../components/AppNavbar", () => ({ AppNavbar: () => null }));
+vi.mock("../components/SystemPerformancePanel", () => ({
+  SystemPerformancePanel: () => (
+    <section aria-label="System performance monitoring" />
+  ),
+}));
 vi.mock("../components/HealthcareInsightsPanel", () => ({
   HealthcareInsightsPanel: () => null,
 }));
@@ -55,6 +60,65 @@ beforeEach(() => {
     .mockResolvedValue(emptyDiseaseAnalytics);
 });
 afterEach(cleanup);
+
+it("restricts monitoring controls to administrators and defaults their analytics to platform scope", async () => {
+  const actions = userEvent.setup();
+  const patientView = show();
+  await screen.findByText("No valid saved prediction reports in this period.");
+  expect(
+    screen.queryByRole("region", { name: "System performance monitoring" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "System performance" }),
+  ).not.toBeInTheDocument();
+  patientView.unmount();
+  user = { id: 4, role: "admin" };
+  show();
+  await screen.findByText("No valid saved prediction reports in this period.");
+  expect(fetchDiseaseAnalytics).toHaveBeenLastCalledWith(
+    expect.objectContaining({ scope: "platform" }),
+  );
+  await actions.click(
+    screen.getByRole("button", { name: "System performance" }),
+  );
+  expect(
+    screen.getByRole("region", { name: "System performance monitoring" }),
+  ).toBeInTheDocument();
+  expect(screen.queryByLabelText("Start date (UTC)")).not.toBeInTheDocument();
+});
+
+it("opens symptom trends even when the disease analytics service fails", async () => {
+  vi.mocked(fetchDiseaseAnalytics).mockRejectedValueOnce(
+    new Error("Prediction activity unavailable"),
+  );
+  const actions = userEvent.setup();
+  show();
+  await screen.findByRole("alert");
+  await actions.click(screen.getByRole("button", { name: "Symptom trends" }));
+  expect(
+    await screen.findByText("No valid saved symptom checks in this period."),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText("Prediction activity unavailable"),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Symptom trends" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+it("rejects a reversed date range while retaining the applied scope", async () => {
+  const actions = userEvent.setup();
+  show();
+  await screen.findByText("No valid saved prediction reports in this period.");
+  const calls = vi.mocked(fetchDiseaseAnalytics).mock.calls.length;
+  await actions.clear(screen.getByLabelText("Start date (UTC)"));
+  await actions.type(screen.getByLabelText("Start date (UTC)"), "2026-12-20");
+  await actions.clear(screen.getByLabelText("End date (UTC)"));
+  await actions.type(screen.getByLabelText("End date (UTC)"), "2026-12-10");
+  await actions.click(screen.getByRole("button", { name: "Apply filters" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("ordered date range");
+  expect(fetchDiseaseAnalytics).toHaveBeenCalledTimes(calls);
+});
 
 it("loads a patient's own analytics and keeps an empty period honest", async () => {
   show();

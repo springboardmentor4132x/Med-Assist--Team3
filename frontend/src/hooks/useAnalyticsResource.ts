@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import type { AnalyticsFilters } from "../types/analytics";
 
-export function useAnalyticsResource<T>(
-  filters: AnalyticsFilters,
+export function useAnalyticsResource<T, Input = AnalyticsFilters>(
+  filters: Input,
   revision: number,
-  loader: (filters: AnalyticsFilters) => Promise<T>,
+  loader: (filters: Input) => Promise<T>,
 ) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");

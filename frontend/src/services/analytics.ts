@@ -1,4 +1,5 @@
 import { authorizedFetch } from "./api";
+import type { SystemPerformance } from "../types/analytics";
 import type { HealthcareInsights } from "../types/analytics";
 import type { AnalyticsFilters, DiseaseAnalytics } from "../types/analytics";
 import type { SymptomAnalytics } from "../types/analytics";
@@ -13,6 +14,11 @@ export function analyticsParams(filters: AnalyticsFilters): string {
     params.set("patient_id", String(filters.patient_id));
   return params.toString();
 }
+
+export const fetchSystemPerformance = (windowMinutes: number) =>
+  authorizedFetch<SystemPerformance>(
+    `/api/v1/analytics/system-performance?window_minutes=${windowMinutes}`,
+  );
 
 export const fetchHealthcareInsights = (filters: AnalyticsFilters) =>
   authorizedFetch<HealthcareInsights>(

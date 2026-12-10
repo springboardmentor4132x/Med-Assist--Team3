@@ -92,3 +92,46 @@ class HealthcareInsights(AnalyticsBase):
     daily_care_plans: list[DailyCount]
     population_reference: PopulationReference | None
     population_reference_error: str | None
+
+
+class DurationSummary(BaseModel):
+    mean_ms: float | None
+    p50_ms: float | None
+    p95_ms: float | None
+
+
+class EndpointPerformance(DurationSummary):
+    method: str
+    route: str
+    requests: int
+    server_errors: int
+
+
+class SystemReadiness(BaseModel):
+    database: Literal['available', 'unavailable']
+    model_artifacts: Literal['verified', 'unavailable']
+    model_name: str | None
+    status: Literal['available', 'degraded']
+    note: str
+
+
+class SystemPerformance(DurationSummary):
+    generated_at: datetime
+    worker_id: str
+    process_started_at: datetime
+    uptime_seconds: float
+    window_minutes: int
+    observation_seconds: float
+    sample_capacity: int
+    sample_limited: bool
+    capacity_drops_since_start: int
+    requests: int
+    client_errors: int
+    server_errors: int
+    server_error_percent: float | None
+    requests_per_minute: float | None
+    statuses: list[CountItem]
+    endpoints: list[EndpointPerformance]
+    other_endpoint_requests: int
+    readiness: SystemReadiness
+    notes: list[str]
