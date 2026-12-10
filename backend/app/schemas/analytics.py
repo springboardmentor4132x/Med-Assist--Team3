@@ -41,3 +41,14 @@ class DiseaseAnalytics(AnalyticsBase):
     invalid_reports: int
     conditions: list[CountItem]
     daily: list[DailyCount]
+
+
+class SymptomAnalytics(AnalyticsBase):
+    saved_checks: int
+    valid_checks: int
+    invalid_checks: int
+    symptom_mentions: int
+    symptoms: list[CountItem]
+    categories: list[CountItem]
+    severities: list[CountItem]
+    daily: list[DailyCount]

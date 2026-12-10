@@ -1,5 +1,6 @@
 import { authorizedFetch } from "./api";
 import type { AnalyticsFilters, DiseaseAnalytics } from "../types/analytics";
+import type { SymptomAnalytics } from "../types/analytics";
 
 export function analyticsParams(filters: AnalyticsFilters): string {
   const params = new URLSearchParams({
@@ -14,4 +15,9 @@ export function analyticsParams(filters: AnalyticsFilters): string {
 export const fetchDiseaseAnalytics = (filters: AnalyticsFilters) =>
   authorizedFetch<DiseaseAnalytics>(
     `/api/v1/analytics/disease-predictions?${analyticsParams(filters)}`,
+  );
+
+export const fetchSymptomAnalytics = (filters: AnalyticsFilters) =>
+  authorizedFetch<SymptomAnalytics>(
+    `/api/v1/analytics/symptom-trends?${analyticsParams(filters)}`,
   );
