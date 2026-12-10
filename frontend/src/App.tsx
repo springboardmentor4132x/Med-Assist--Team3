@@ -9,6 +9,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { SymptomSelectionPage } from "./pages/SymptomSelectionPage";
 import { PatientMedicalHistoryViewPage } from "./pages/PatientMedicalHistoryViewPage";
 import { ReportsPage } from "./pages/ReportsPage";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
 export function AppRoutes() {
   return (
     <Routes>
@@ -56,6 +57,7 @@ export function AppRoutes() {
       />
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
+      <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );

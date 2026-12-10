@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   ClipboardList,
+  ChartNoAxesCombined,
   FileText,
   HeartPulse,
   LayoutDashboard,
@@ -31,6 +32,7 @@ export function AppNavbar() {
       : { to: "/patient-history", label: "Patient Records", icon: ClipboardList },
     { to: "/profile", label: "My profile", icon: UserIcon },
     { to: "/reports", label: "Reports", icon: FileText },
+    { to: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
   ];
 
   async function handleLogout() {
@@ -45,7 +47,7 @@ export function AppNavbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
         {/* Brand */}
         <Link
           to="/dashboard"
@@ -87,8 +89,8 @@ export function AppNavbar() {
         </nav>
 
         {/* User & Sign Out (Desktop) */}
-        <div className="hidden items-center gap-3 xl:flex">
-          <div className="hidden text-right 2xl:block">
+        <div className="hidden items-center gap-2 xl:flex">
+          <div className="hidden text-right min-[1600px]:block">
             <p className="max-w-[110px] truncate text-sm font-semibold text-slate-800">
               {user.full_name}
             </p>
