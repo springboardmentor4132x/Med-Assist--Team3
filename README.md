@@ -14,6 +14,8 @@ Focused checks: `python -m pytest tests/test_disease_analytics.py -q` in `backen
 
 `GET /api/v1/analytics/symptom-trends` aggregates saved symptom checks by submission date, including zero-activity UTC days, symptom frequencies, categories, and recorded symptom severities. A symptom contributes once per check (highest recorded severity if duplicated). Incomplete checks are counted separately and excluded from trends. Zero saved activity does not mean symptoms were absent, and severity counts do not imply patient recovery or deterioration. Check with `python -m pytest tests/test_symptom_analytics.py -q` and the symptom panel UI tests.
 
+`GET /api/v1/analytics/healthcare-insights` describes saved risk categories, full/legacy/uncategorized/invalid record counts, historical emergency flags, generated care plans, recommended specialties, and daily care-plan activity. Scores are never used to invent missing categories. These records do not prove current urgency, completed visits, or health outcomes. The offline CDC BRFSS 2023 survey reference is a separate attributed section with questions, response choices, state/territory medians, and source footnotes. It is independent of the activity date filter and cannot be read as local prevalence or individual risk. A missing population file does not hide available care activity. Checks: `tests/test_healthcare_insights.py` and `src/test/HealthcareInsightsPanel.test.tsx`.
+
 ## Integrated Modules 1-5
 
 The `development` branch includes user management, symptom analysis, disease prediction, risk assessment, and healthcare/preventive/lifestyle/follow-up recommendations. This is an educational prototype; clinical accuracy has not been established.

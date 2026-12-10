@@ -38,3 +38,40 @@ export interface SymptomAnalytics extends AnalyticsBase {
   severities: CountItem[];
   daily: DailyCount[];
 }
+
+export interface PopulationReference {
+  source: string;
+  source_url: string;
+  year: number;
+  geography: string;
+  population: string;
+  statistic: string;
+  use: string;
+  retrieved_at: string;
+  license: string;
+  license_url: string;
+  indicators: {
+    id: string;
+    topic: string;
+    question: string;
+    response: string;
+    percent: number;
+    states_in_summary: number;
+    source_footnote: string;
+  }[];
+}
+export interface HealthcareInsights extends AnalyticsBase {
+  risk_records: number;
+  categorized_records: number;
+  full_risk_snapshots: number;
+  legacy_risk_records: number;
+  uncategorized_risk_records: number;
+  invalid_risk_records: number;
+  emergency_flags: number;
+  care_plans: number;
+  risk_categories: CountItem[];
+  specialists: CountItem[];
+  daily_care_plans: DailyCount[];
+  population_reference: PopulationReference | null;
+  population_reference_error: string | null;
+}
