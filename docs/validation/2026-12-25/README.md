@@ -42,7 +42,7 @@ The integrated acceptance test in `backend/tests/test_full_patient_workflow.py` 
 | 6 — Reports | Create all three report types, retrieve saved snapshots, download PDF/HTML/JSON, enforce patient ownership |
 | 7 — Analytics | Retrieve disease, symptom and care activity; restrict platform and monitoring views by role |
 
-The final frontend build contains a 382.04 kB JavaScript bundle (99.54 kB gzip) and 57.69 kB CSS (10.40 kB gzip). These are build sizes, not measured page-load times.
+The frontend build after the dashboard follow-up contains a 382.63 kB JavaScript bundle (99.65 kB gzip) and 57.53 kB CSS (10.38 kB gzip). These are build sizes, not measured page-load times.
 
 ## Browser review
 
@@ -51,6 +51,8 @@ The browser connector remained unavailable after reconnection. Review used the s
 Observed desktop screens include sign-in, dashboard, profile, medical history, symptom selection, and a complete assessment result. Phone previews at 320, 390 and 400 CSS pixels include navigation, symptoms, medical history, analytics and report generation. All six navigation links and sign-out were reachable in the 320-pixel menu. Medical history was saved and remained present after reload; sample labels were subsequently removed as requested. A disease report was generated through the built application's phone UI. Its PDF download completed in Edge. The report page was also reviewed at 768-pixel tablet width and 1440-pixel desktop width, where all six navigation links fit. Responsive emulation was then turned off and the preview returned to the normal desktop display at 100% browser zoom.
 
 This was a targeted Edge review, not a full cross-browser or physical-device certification. Safari/iOS, Android devices, and provider/admin visual review remain release checks. Their API permissions and frontend role behavior are covered by automated tests. Browser extensions produced unrelated console errors in the normal browser profile; the separate InPrivate production preview did not show those extension errors.
+
+Dashboard follow-up: replaced the large static urgent-help panel with a compact neutral safety disclosure at the bottom, after administrator activity when present. Its preliminary-guidance disclaimer remains visible when collapsed. The existing emergency information expands through the native disclosure control, including with the keyboard. Opening and closing were checked on desktop and at 320 CSS pixels; actual assessment warnings remain separate and prominent. All 57 frontend tests passed again (94.27 seconds), including urgent-result visibility checks, and the updated production build passed. No backend code changed in this follow-up.
 
 ## Concurrent users
 

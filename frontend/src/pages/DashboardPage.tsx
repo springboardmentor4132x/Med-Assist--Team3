@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ClipboardList,
   ChartNoAxesCombined,
+  ChevronDown,
   Clock,
   FileText,
   HeartPulse,
@@ -166,21 +167,6 @@ export function DashboardPage() {
           ))}
         </section>
 
-        {/* Clinical Safety & Advisory Notice */}
-        <section className="rounded-2xl border border-teal-200/70 bg-teal-50/60 p-5 text-base text-slate-700">
-          <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
-              <Stethoscope className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900">When to get urgent help</h3>
-              <p className="mt-1 leading-relaxed text-slate-600">
-                MedAssist AI provides preliminary symptom screening and risk stratification. If you or someone you are assisting is experiencing severe emergency symptoms (such as acute chest pressure, sudden numbness or paralysis, severe shortness of breath, or uncontrolled bleeding), please contact emergency medical services (911 / 112) immediately.
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* Admin-only Security Audit Overview */}
         {isAdmin && (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -250,6 +236,30 @@ export function DashboardPage() {
             )}
           </section>
         )}
+
+        <section aria-label="Safety information" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md">
+              <Stethoscope aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-500" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-slate-800">Safety information</span>
+                <span className="mt-0.5 block leading-relaxed">
+                  MedAssist AI provides preliminary guidance and does not replace professional medical care.
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-teal-800">
+                <span className="hidden sm:inline">Emergency information</span>
+                <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              <h2 className="font-semibold text-slate-800">When to get urgent help</h2>
+              <p className="mt-1 leading-relaxed">
+                If you or someone you are assisting is experiencing severe emergency symptoms (such as acute chest pressure, sudden numbness or paralysis, severe shortness of breath, or uncontrolled bleeding), please contact emergency medical services (911 / 112) immediately.
+              </p>
+            </div>
+          </details>
+        </section>
       </main>
     </div>
   );
