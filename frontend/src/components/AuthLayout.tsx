@@ -22,9 +22,9 @@ const PLATFORM_HIGHLIGHTS = [
   },
   {
     icon: Lock,
-    title: "Clinical-Grade Privacy & Encryption",
+    title: "Protected Account Access",
     description:
-      "Encrypted sessions, automated lockout protection, and verified patient record access.",
+      "Role-based record access, session management, and protection against repeated sign-in attempts.",
   },
 ];
 
@@ -52,9 +52,9 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
             </div>
           </div>
 
-          <h1 className="mt-10 text-3xl font-bold leading-tight tracking-tight text-white">
-            Early health insights powered by secure medical AI.
-          </h1>
+          <p className="mt-10 text-3xl font-bold leading-tight tracking-tight text-white">
+            A clearer picture of your health, one step at a time.
+          </p>
           <p className="mt-4 text-base leading-relaxed text-teal-100/90">
             Centralized platform for symptom analysis, preliminary disease prediction, risk
             scoring, and clinical health reports.
@@ -106,18 +106,18 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
         <div className="mx-auto w-full max-w-md">
           {/* Mobile brand header */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
               <Stethoscope className="h-5 w-5" />
             </span>
             <div>
               <p className="text-base font-bold text-slate-900">MedAssist AI</p>
-              <p className="text-base text-slate-500">Medical Symptom Analysis &amp; Prediction</p>
+              <p className="text-sm text-slate-500">Health guidance</p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xl shadow-slate-200/50 sm:p-9">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-200/50 sm:p-8">
             <header className="mb-6">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
               <p className="mt-1.5 text-base text-slate-500">{subtitle}</p>
             </header>
 
@@ -125,7 +125,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           </div>
 
           <p className="mt-6 text-center text-base text-slate-500">
-            Encrypted clinical sessions &amp; privacy-first health access
+            Symptom checks, health history, and care guidance in one place.
           </p>
         </div>
       </main>

@@ -1,10 +1,11 @@
 """Application configuration using Pydantic Settings."""
 
 from functools import lru_cache
-from typing import Literal
+import json
+from typing import Annotated, Literal
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 DEFAULT_DEV_JWT_SECRET = "dev-only-medassist-ai-jwt-secret-key-change-in-prod-2026"
 
@@ -35,7 +36,7 @@ class Settings(BaseSettings):
     LOGIN_RATE_LIMIT_MAX_REQUESTS: int = 20
     LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 60
 
-    CORS_ORIGINS: list[str] = [
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
@@ -46,8 +47,10 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
-        """Support comma-separated CORS origins in environment files."""
+        """Accept JSON arrays and the comma-separated format used by Compose."""
         if isinstance(value, str):
+            if value.lstrip().startswith("["):
+                return json.loads(value)
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 

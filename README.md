@@ -78,6 +78,8 @@ Implements the **User Management & API Security Layer** defined in the MedAssist
 
 ## Quick Start (Local Development)
 
+The latest UI, complete patient workflow, concurrency results, and deployment preparation checks are recorded in [the 25 December validation report](docs/validation/2026-12-25/README.md). It distinguishes local checks from remaining cloud, PostgreSQL, and device validation.
+
 ### 1. Backend (FastAPI + Python 3.11+)
 
 ```powershell

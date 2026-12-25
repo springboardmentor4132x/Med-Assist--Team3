@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ClipboardList,
   ChartNoAxesCombined,
@@ -17,8 +17,24 @@ import { useAuth } from "../context/AuthContext";
 export function AppNavbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => { setMobileMenuOpen(false); }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
 
   if (!user) return null;
 
@@ -90,7 +106,7 @@ export function AppNavbar() {
 
         {/* User & Sign Out (Desktop) */}
         <div className="hidden items-center gap-2 xl:flex">
-          <div className="hidden text-right min-[1600px]:block">
+          <div className="sr-only">
             <p className="max-w-[110px] truncate text-sm font-semibold text-slate-800">
               {user.full_name}
             </p>
@@ -119,6 +135,7 @@ export function AppNavbar() {
           </span>
           <button
             type="button"
+            ref={menuButtonRef}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
@@ -132,7 +149,7 @@ export function AppNavbar() {
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div id="mobile-navigation" className="border-t border-slate-200 bg-white px-4 pb-4 pt-3 xl:hidden">
+        <div id="mobile-navigation" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-4 pt-3 xl:hidden">
           <div className="mb-3 rounded-xl bg-slate-50 px-3 py-2">
             <p className="break-words text-sm font-semibold text-slate-800">{user.full_name}</p>
             <p className="break-all text-sm text-slate-600">{user.email}</p>

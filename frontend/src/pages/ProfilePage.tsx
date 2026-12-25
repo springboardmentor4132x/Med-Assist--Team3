@@ -85,6 +85,10 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [profileRetry, setProfileRetry] = useState(0);
+  const [activityRetry, setActivityRetry] = useState(0);
+  const [activityError, setActivityError] = useState("");
+  const [loadingActivity, setLoadingActivity] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -94,15 +98,11 @@ export function ProfilePage() {
         setLoading(true);
         setError("");
 
-        const [data, logs] = await Promise.all([
-          getMyProfileRequest(),
-          getMyAuditLogsRequest().catch(() => [] as AuditLogItem[]),
-        ]);
+        const data = await getMyProfileRequest();
 
         if (active) {
           setProfile(data);
           setFullName(data.full_name);
-          setRecentActivity(logs);
         }
       } catch (err) {
         if (active) {
@@ -122,7 +122,21 @@ export function ProfilePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [profileRetry]);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingActivity(true);
+    setActivityError("");
+    void getMyAuditLogsRequest().then((logs) => {
+      if (active) setRecentActivity(logs);
+    }).catch(() => {
+      if (active) setActivityError("Sign-in activity could not be loaded.");
+    }).finally(() => {
+      if (active) setLoadingActivity(false);
+    });
+    return () => { active = false; };
+  }, [activityRetry]);
 
   async function handleSave() {
     const cleanedName = fullName.trim();
@@ -194,6 +208,14 @@ export function ProfilePage() {
             {error || "We could not retrieve your profile."}
           </p>
           <button
+            type="button"
+            onClick={() => setProfileRetry((value) => value + 1)}
+            className="mt-5 mr-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            Retry profile
+          </button>
+          <button
+            type="button"
             onClick={() => navigate("/dashboard")}
             className="mt-5 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
           >
@@ -210,23 +232,23 @@ export function ProfilePage() {
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-slate-900">
             My Profile
-          </h2>
+          </h1>
           <p className="mt-1 text-base text-slate-500">
             View and manage your MedAssist AI account information.
           </p>
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-base text-rose-800">
+          <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-base text-rose-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
 
         {success && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
+          <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
             <CheckCircle2 className="h-4 w-4" />
             {success}
           </div>
@@ -276,11 +298,13 @@ export function ProfilePage() {
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-500">
+                <label htmlFor={editing ? "profile-name" : undefined} className="mb-2 block text-sm font-semibold text-slate-500">
                   Full Name
                 </label>
                 {editing ? (
                   <input
+                    id="profile-name"
+                    autoComplete="name"
                     value={fullName}
                     onChange={(event) => setFullName(event.target.value)}
                     maxLength={120}
@@ -459,7 +483,14 @@ export function ProfilePage() {
             <Clock className="h-4 w-4 text-slate-500" />
           </div>
 
-          {recentActivity.length === 0 ? (
+          {loadingActivity ? (
+            <p role="status" className="mt-4 text-sm text-slate-600">Loading sign-in activity...</p>
+          ) : activityError ? (
+            <div role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+              <p>{activityError}</p>
+              <button type="button" onClick={() => setActivityRetry((value) => value + 1)} className="mt-2 rounded-lg border border-rose-300 px-3 py-2 font-semibold">Retry sign-in activity</button>
+            </div>
+          ) : recentActivity.length === 0 ? (
             <p className="mt-4 rounded-xl bg-slate-50 py-5 text-center text-base text-slate-500">
               No recent sign-in activity recorded yet.
             </p>

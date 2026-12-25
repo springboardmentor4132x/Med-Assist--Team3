@@ -47,6 +47,7 @@ export function MedicalHistoryPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [historyRetry, setHistoryRetry] = useState(0);
 
   // Form state
   const [bloodGroup, setBloodGroup] = useState<string>("");
@@ -84,6 +85,7 @@ export function MedicalHistoryPage() {
     async function fetchHistory() {
       try {
         setLoading(true);
+        setError(null);
         const data = await getMyMedicalHistoryRequest();
         if (active) {
           setHistory(data);
@@ -106,7 +108,7 @@ export function MedicalHistoryPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [historyRetry]);
 
   const toggleCondition = (condition: string) => {
     setChronicConditions((prev) =>
@@ -184,14 +186,14 @@ export function MedicalHistoryPage() {
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-slate-900">
               Medical History
-            </h2>
+            </h1>
             <p className="mt-1 text-base text-slate-500">
-              Keep your baseline health profile updated for accurate AI symptom analysis.
+              Keep conditions, medicines, and allergies up to date to add context to your symptom checks.
             </p>
           </div>
-          {!isEditing && (
+          {!isEditing && history && (
             <button
               type="button"
               onClick={() => {
@@ -208,20 +210,21 @@ export function MedicalHistoryPage() {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-base text-rose-800">
+          <div role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-base text-rose-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
+            {!history && <button type="button" onClick={() => setHistoryRetry((value) => value + 1)} className="rounded-lg border border-rose-300 px-3 py-2 text-sm font-semibold">Retry medical history</button>}
           </div>
         )}
 
         {successMsg && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
+          <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
             <CheckCircle2 className="h-4 w-4" />
             {successMsg}
           </div>
         )}
 
-        {!isEditing && history ? (
+        {!history ? null : !isEditing ? (
           /* READ-ONLY SUMMARY VIEW */
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -381,10 +384,11 @@ export function MedicalHistoryPage() {
           >
             {/* Blood Group */}
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-600">
+              <label htmlFor="history-blood-group" className="mb-2 block text-sm font-semibold text-slate-600">
                 Blood Group
               </label>
               <select
+                id="history-blood-group"
                 value={bloodGroup}
                 onChange={(e) => setBloodGroup(e.target.value)}
                 className="w-44 rounded-xl border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 pr-10"
@@ -410,6 +414,7 @@ export function MedicalHistoryPage() {
                     <button
                       type="button"
                       key={cond}
+                      aria-pressed={selected}
                       onClick={() => toggleCondition(cond)}
                       className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
                         selected
@@ -426,6 +431,7 @@ export function MedicalHistoryPage() {
                 <input
                   type="text"
                   value={customCondition}
+                  aria-label="Another chronic condition"
                   onChange={(e) => setCustomCondition(e.target.value)}
                   placeholder="Add another condition..."
                   className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
@@ -458,6 +464,7 @@ export function MedicalHistoryPage() {
                         {c}
                         <button
                           type="button"
+                          aria-label={`Remove condition ${c}`}
                           onClick={() =>
                             setChronicConditions(
                               chronicConditions.filter((item) => item !== c)
@@ -475,13 +482,14 @@ export function MedicalHistoryPage() {
 
             {/* Allergies */}
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-600">
+              <label htmlFor="history-allergy" className="mb-2 block text-sm font-semibold text-slate-600">
                 Allergies
               </label>
               <div className="mb-2.5 flex gap-2">
                 <input
                   type="text"
                   value={allergyInput}
+                  id="history-allergy"
                   onChange={(e) => setAllergyInput(e.target.value)}
                   placeholder="e.g., Penicillin, Peanuts"
                   className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
@@ -507,6 +515,7 @@ export function MedicalHistoryPage() {
                     {a}
                     <button
                       type="button"
+                      aria-label={`Remove allergy ${a}`}
                       onClick={() =>
                         setAllergies(allergies.filter((item) => item !== a))
                       }
@@ -675,10 +684,11 @@ export function MedicalHistoryPage() {
             {/* Lifestyle Factors */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-600">
+                <label htmlFor="history-smoking" className="mb-2 block text-sm font-semibold text-slate-600">
                   Smoking Status
                 </label>
                 <select
+                  id="history-smoking"
                   value={smokingStatus}
                   onChange={(e) =>
                     setSmokingStatus(e.target.value as SmokingStatus | "")
@@ -692,10 +702,11 @@ export function MedicalHistoryPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-600">
+                <label htmlFor="history-alcohol" className="mb-2 block text-sm font-semibold text-slate-600">
                   Alcohol Consumption
                 </label>
                 <select
+                  id="history-alcohol"
                   value={alcoholConsumption}
                   onChange={(e) =>
                     setAlcoholConsumption(
@@ -712,10 +723,11 @@ export function MedicalHistoryPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-600">
+                <label htmlFor="history-activity" className="mb-2 block text-sm font-semibold text-slate-600">
                   Physical Activity
                 </label>
                 <select
+                  id="history-activity"
                   value={physicalActivity}
                   onChange={(e) =>
                     setPhysicalActivity(e.target.value as PhysicalActivity | "")
@@ -733,13 +745,14 @@ export function MedicalHistoryPage() {
 
             {/* Family History */}
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-600">
+              <label htmlFor="history-family" className="mb-2 block text-sm font-semibold text-slate-600">
                 Family Medical History
               </label>
               <div className="mb-2.5 flex gap-2">
                 <input
                   type="text"
                   value={familyInput}
+                  id="history-family"
                   onChange={(e) => setFamilyInput(e.target.value)}
                   placeholder="e.g., Diabetes, Hypertension"
                   className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
@@ -765,6 +778,7 @@ export function MedicalHistoryPage() {
                     {item}
                     <button
                       type="button"
+                      aria-label={`Remove family history ${item}`}
                       onClick={() =>
                         setFamilyHistory(
                           familyHistory.filter((f) => f !== item)

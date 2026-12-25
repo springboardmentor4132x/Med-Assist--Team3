@@ -1,0 +1,61 @@
+[
+  {
+    "path": "/login",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/register",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/dashboard",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/symptoms",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/reports",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/analytics",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/profile",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/medical-history",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/patient-history",
+    "status": 200,
+    "spa_fallback": true
+  },
+  {
+    "path": "/health",
+    "status": 200,
+    "api_proxy": true
+  },
+  {
+    "path": "/api/v1/reports",
+    "status": 401,
+    "auth_preserved": true
+  },
+  {
+    "path": "/assets/missing-qa.js",
+    "status": 404
+  }
+]

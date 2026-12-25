@@ -36,6 +36,8 @@ describe("LoginPage", () => {
 
     expect(await screen.findByText(/email address is required/i)).toBeInTheDocument();
     expect(screen.getByText(/password is required/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/email address/i)).toHaveAccessibleDescription("Email address is required.");
+    expect(screen.getByLabelText(/^password$/i)).toHaveAccessibleDescription("Password is required.");
   });
 
   it("displays authentication error details on invalid credentials", async () => {

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { RouteScrollReset } from "./components/RouteScrollReset";
 import { AuthProvider } from "./context/AuthContext";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -67,6 +68,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <RouteScrollReset />
         <AppRoutes />
       </BrowserRouter>
     </AuthProvider>

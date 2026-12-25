@@ -81,12 +81,7 @@ it("refreshes an expired token and retries the authenticated binary response", a
     );
   vi.stubGlobal("fetch", fetchMock);
   const blob = await authorizedBlob("/api/v1/reports/example/download");
-  const text = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsText(blob);
-  });
+  const text = await blob.text();
   expect(text).toBe("%PDF-test");
   expect(fetchMock).toHaveBeenCalledTimes(3);
   expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(

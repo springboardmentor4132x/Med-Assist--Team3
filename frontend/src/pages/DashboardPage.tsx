@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ClipboardList,
+  ChartNoAxesCombined,
   Clock,
+  FileText,
   HeartPulse,
   ShieldCheck,
   Stethoscope,
@@ -40,6 +42,7 @@ export function DashboardPage() {
 
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
+  const [logsError, setLogsError] = useState("");
 
   const isPatient = user?.role === "patient";
   const isAdmin = user?.role === "admin";
@@ -48,10 +51,11 @@ export function DashboardPage() {
     if (!isAdmin) return;
     try {
       setLoadingLogs(true);
+      setLogsError("");
       const logs = await getMyAuditLogsRequest();
       setAuditLogs(logs);
     } catch {
-      // Handled globally if 401
+      setLogsError("Security activity could not be loaded. Please try again.");
     } finally {
       setLoadingLogs(false);
     }
@@ -97,7 +101,7 @@ export function DashboardPage() {
         </section>
 
         {/* Primary Healthcare Clinical Actions */}
-        <section className="grid gap-5 md:grid-cols-2">
+        <section aria-label="Your workspace" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Action 1: Symptom Analysis */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-teal-500 hover:shadow-md">
             <div>
@@ -141,6 +145,25 @@ export function DashboardPage() {
               {isPatient ? "Update health history" : "Find a patient"}
             </button>
           </div>
+          {[
+            { title: "Health reports", description: isPatient
+                ? "Review your saved assessments and download a report to discuss with your care provider."
+                : "Create and review reports for authorized patients.",
+              action: "View reports", path: "/reports", icon: FileText },
+            { title: "Health insights", description: isPatient
+                ? "Explore your symptom trends, assessment history, and saved care guidance."
+                : "Explore assessment trends and care insights for authorized patients.",
+              action: "View analytics", path: "/analytics", icon: ChartNoAxesCombined },
+          ].map(({ title, description, action, path, icon: Icon }) => (
+            <div key={path} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-teal-500 hover:shadow-md">
+              <div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><Icon aria-hidden="true" className="h-6 w-6" /></div>
+                <h2 className="mt-4 text-base font-bold text-slate-900">{title}</h2>
+                <p className="mt-1.5 text-base leading-relaxed text-slate-500">{description}</p>
+              </div>
+              <button type="button" onClick={() => navigate(path)} className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800">{action}</button>
+            </div>
+          ))}
         </section>
 
         {/* Clinical Safety & Advisory Notice */}
@@ -174,6 +197,11 @@ export function DashboardPage() {
             {loadingLogs ? (
               <div className="mt-5 py-6 text-center text-base text-slate-500">
                 Loading security activity…
+              </div>
+            ) : logsError ? (
+              <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                <p>{logsError}</p>
+                <button type="button" onClick={() => void loadAdminAuditLogs()} className="mt-2 rounded-lg border border-rose-300 px-3 py-2 font-semibold">Retry security activity</button>
               </div>
             ) : auditLogs.length === 0 ? (
               <div className="mt-5 rounded-xl bg-slate-50 py-6 text-center text-base text-slate-500">
