@@ -1,0 +1,16 @@
+# Runtime-only dependencies for Vercel. Rebuild the pinned requirements.txt with:
+# uv pip compile requirements.in --python-version 3.12 --python-platform linux --output-file requirements.txt
+# Dataset preparation, training, and tests remain in backend/requirements.txt.
+fastapi==0.162.4
+uvicorn>=0.32.0,<1.0.0
+sqlalchemy>=2.0.35,<3.0.0
+psycopg[binary]>=3.2.0,<4.0.0
+pydantic[email]>=2.9.0,<3.0.0
+pydantic-settings>=2.7.0,<3.0.0
+pyjwt>=2.9.0,<3.0.0
+bcrypt>=4.2.0,<5.0.0
+python-multipart>=0.0.12,<1.0.0
+numpy==2.4.6
+scikit-learn==1.9.1
+joblib==1.6.0
+reportlab==5.1.3

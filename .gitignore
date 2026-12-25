@@ -16,6 +16,7 @@ dist/
 build/
 
 # Environment & Secrets
+.vercel/
 .env
 .env.local
 .env.*.local

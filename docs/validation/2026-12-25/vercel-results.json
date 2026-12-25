@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-25",
+  "environment": "Isolated Windows local validation; Python 3.12.16; Node 22.24.0",
+  "backend": {
+    "passed": 157,
+    "failed": 0,
+    "duration_seconds": 615.02
+  },
+  "frontend": {
+    "passed": 57,
+    "failed": 0,
+    "files": 16,
+    "duration_seconds": 140.48
+  },
+  "frontend_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "runtime_dependency_check": {
+    "compatible": true,
+    "installed_packages": 48
+  },
+  "linux_runtime_dependency_files_mib": 259.83,
+  "build": {
+    "root_command": "npm run build",
+    "passed": true,
+    "clean_npm_ci": true,
+    "javascript_kb": 399.21,
+    "javascript_gzip_kb": 105.53,
+    "css_kb": 59.32,
+    "css_gzip_kb": 10.59
+  },
+  "local_http_checks_passed": 30,
+  "hosted_deployment_verified": false,
+  "hosted_postgresql_verified": false
+}

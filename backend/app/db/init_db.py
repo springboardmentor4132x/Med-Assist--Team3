@@ -60,7 +60,12 @@ def seed_demo_users(db: Session) -> None:
 
 def init_db(db_engine: Engine, settings: Settings) -> None:
     """Ensure all database tables exist and optionally seed dev demo users."""
-    Base.metadata.create_all(bind=db_engine)
+    with db_engine.begin() as connection:
+        if connection.dialect.name == "postgresql":
+            # Multiple serverless instances can start together on a new database.
+            # Hold one transaction-scoped lock through schema checks and creation.
+            connection.exec_driver_sql("SELECT pg_advisory_xact_lock(71684012025)")
+        Base.metadata.create_all(bind=connection)
     if settings.ENVIRONMENT == "development" and settings.SEED_DEMO_USERS:
         with SessionLocal() as db:
             seed_demo_users(db)
