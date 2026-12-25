@@ -25,6 +25,8 @@ All **57 frontend tests** passed across 16 test files after upgrading React Rout
 
 See [numeric validation results](vercel-results.json) and [the dependency audit](vercel-frontend-audit.json). Reproduce frontend checks with `npm test -- --maxWorkers=2`; use the root `requirements.txt` plus the development test tools for the Python 3.12 backend suite.
 
+Configuration follow-up: the function exclusion glob is 215 characters, below Vercel's 256-character schema limit. The complete corrected `vercel.json` passes validation against the provider's published schema. Node's POSIX glob matcher passed 17 exclusion checks and nine checks that required runtime files remain included, covering the SPA HTML, application code, model artifacts and prediction data. See [configuration validation results](vercel-configuration.json). This is a configuration and file-selection check; the hosted build remains unverified.
+
 ## Hosted work remaining
 
 Connect the authorized Vercel account and separate preview/production PostgreSQL databases. Configure deployment secrets in the provider's environment settings, verify the actual Python function size and build, and repeat the full workflow and 10/25-user workload with isolated hosted data. Confirm persistence across instance restarts, backups, HTTPS and desktop/mobile behavior before promotion to production. In-memory platform metrics and rate limiting remain instance-local on serverless hosting.

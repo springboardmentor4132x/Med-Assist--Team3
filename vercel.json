@@ -5,7 +5,7 @@
   "functions": {
     "main.py": {
       "maxDuration": 60,
-      "excludeFiles": "{frontend/node_modules/**,frontend/src/**,frontend/dist/assets/**,backend/.venv/**,backend/tests/**,backend/scripts/**,backend/app/ml/train_and_evaluate.py,backend/app/data/prepare_disease_data.py,backend/app/data/import_brfss.py,backend/app/data/kaggle/Training.csv,backend/app/data/kaggle/Testing.csv,backend/app/data/kaggle/Validation.csv,docs/**,**/__pycache__/**,**/*.db,**/*.sqlite,**/*.sqlite3}"
+      "excludeFiles": "{frontend/{src,dist/assets}/**,**/{node_modules,.venv,tests,scripts,__pycache__}/**,**/{train_and_evaluate,prepare_disease_data,import_brfss}.py,**/{Training,Testing,Validation}.csv,docs/**,**/*.{db,sqlite,sqlite3}}"
     }
   },
   "headers": [
