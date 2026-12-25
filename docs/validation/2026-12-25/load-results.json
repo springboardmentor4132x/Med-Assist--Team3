@@ -1,0 +1,204 @@
+{
+  "generated_at_utc": "2026-12-25T08:39:04.588907+00:00",
+  "database": "Isolated local SQLite; single Uvicorn process",
+  "runtime": {
+    "python": "3.11.18",
+    "os": "Windows-10-10.0.26300-SP0",
+    "logical_cpus": 12
+  },
+  "method": "Closed-loop authenticated synthetic patients, zero think time, warm model, independent HTTP client per user; keep-alive expiry 2s; one local API process; setup excluded; no measured retries",
+  "timeout_seconds": 30,
+  "setup_throttles_respected": 1,
+  "phases": [
+    {
+      "concurrent_users": 10,
+      "iterations_per_user": 3,
+      "workflows_expected": 30,
+      "workflows_completed": 30,
+      "duration_seconds": 26.467,
+      "requests": 360,
+      "requests_per_second": 13.602,
+      "statuses": {
+        "201": 120,
+        "200": 240
+      },
+      "latency": {
+        "count": 360,
+        "p50_ms": 577.72,
+        "p95_ms": 1626.44,
+        "max_ms": 2535.95
+      },
+      "per_step": {
+        "symptom_check": {
+          "count": 30,
+          "p50_ms": 883.83,
+          "p95_ms": 1990.62,
+          "max_ms": 2535.95
+        },
+        "prediction": {
+          "count": 30,
+          "p50_ms": 758.3,
+          "p95_ms": 1081.76,
+          "max_ms": 1521.72
+        },
+        "risk": {
+          "count": 30,
+          "p50_ms": 832.84,
+          "p95_ms": 1341.84,
+          "max_ms": 1665.58
+        },
+        "care_plan": {
+          "count": 30,
+          "p50_ms": 748.49,
+          "p95_ms": 1393.41,
+          "max_ms": 1398.09
+        },
+        "disease_report": {
+          "count": 30,
+          "p50_ms": 1510.57,
+          "p95_ms": 1976.51,
+          "max_ms": 2439.96
+        },
+        "risk_report": {
+          "count": 30,
+          "p50_ms": 615.68,
+          "p95_ms": 1392.73,
+          "max_ms": 1475.55
+        },
+        "patient_summary": {
+          "count": 30,
+          "p50_ms": 998.42,
+          "p95_ms": 1635.09,
+          "max_ms": 1914.34
+        },
+        "pdf_download": {
+          "count": 30,
+          "p50_ms": 417.78,
+          "p95_ms": 644.12,
+          "max_ms": 676.03
+        },
+        "report_list": {
+          "count": 30,
+          "p50_ms": 394.29,
+          "p95_ms": 614.06,
+          "max_ms": 616.63
+        },
+        "disease_analytics": {
+          "count": 30,
+          "p50_ms": 312.14,
+          "p95_ms": 577.68,
+          "max_ms": 593.44
+        },
+        "symptom_trends": {
+          "count": 30,
+          "p50_ms": 378.13,
+          "p95_ms": 538.63,
+          "max_ms": 545.6
+        },
+        "healthcare_insights": {
+          "count": 30,
+          "p50_ms": 342.33,
+          "p95_ms": 1238.03,
+          "max_ms": 1416.16
+        }
+      },
+      "failures": [],
+      "passed": true
+    },
+    {
+      "concurrent_users": 25,
+      "iterations_per_user": 3,
+      "workflows_expected": 75,
+      "workflows_completed": 75,
+      "duration_seconds": 64.778,
+      "requests": 900,
+      "requests_per_second": 13.894,
+      "statuses": {
+        "201": 300,
+        "200": 600
+      },
+      "latency": {
+        "count": 900,
+        "p50_ms": 1482.32,
+        "p95_ms": 3779.09,
+        "max_ms": 8264.2
+      },
+      "per_step": {
+        "symptom_check": {
+          "count": 75,
+          "p50_ms": 2229.48,
+          "p95_ms": 5631.81,
+          "max_ms": 6497.7
+        },
+        "prediction": {
+          "count": 75,
+          "p50_ms": 1234.06,
+          "p95_ms": 2030.81,
+          "max_ms": 2263.66
+        },
+        "risk": {
+          "count": 75,
+          "p50_ms": 2102.68,
+          "p95_ms": 3779.09,
+          "max_ms": 5294.55
+        },
+        "care_plan": {
+          "count": 75,
+          "p50_ms": 1890.32,
+          "p95_ms": 4751.98,
+          "max_ms": 6619.68
+        },
+        "disease_report": {
+          "count": 75,
+          "p50_ms": 2348.58,
+          "p95_ms": 4558.79,
+          "max_ms": 8264.2
+        },
+        "risk_report": {
+          "count": 75,
+          "p50_ms": 1972.76,
+          "p95_ms": 3116.15,
+          "max_ms": 6798.71
+        },
+        "patient_summary": {
+          "count": 75,
+          "p50_ms": 2073.06,
+          "p95_ms": 4136.03,
+          "max_ms": 6182.69
+        },
+        "pdf_download": {
+          "count": 75,
+          "p50_ms": 1029.38,
+          "p95_ms": 2563.79,
+          "max_ms": 3592.75
+        },
+        "report_list": {
+          "count": 75,
+          "p50_ms": 1104.45,
+          "p95_ms": 1862.73,
+          "max_ms": 2757.96
+        },
+        "disease_analytics": {
+          "count": 75,
+          "p50_ms": 1073.11,
+          "p95_ms": 2041.3,
+          "max_ms": 2642.86
+        },
+        "symptom_trends": {
+          "count": 75,
+          "p50_ms": 1148.74,
+          "p95_ms": 2119.94,
+          "max_ms": 2915.57
+        },
+        "healthcare_insights": {
+          "count": 75,
+          "p50_ms": 1367.43,
+          "p95_ms": 2320.72,
+          "max_ms": 4317.26
+        }
+      },
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

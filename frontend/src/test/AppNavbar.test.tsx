@@ -24,3 +24,12 @@ it("opens mobile navigation and closes it after a patient chooses a page", async
   expect(screen.queryByRole("navigation", { name: "Mobile navigation" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Open menu", expanded: false })).toBeInTheDocument();
 });
+
+it("dismisses mobile navigation with Escape and restores focus to the menu button", async () => {
+  render(<MemoryRouter><AppNavbar /></MemoryRouter>);
+  await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  await userEvent.tab();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("navigation", { name: "Mobile navigation" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Open menu" })).toHaveFocus();
+});

@@ -145,6 +145,7 @@ export function LoginPage() {
               }}
               placeholder="name@medassist.ai"
               aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
               className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-3.5 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.email
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
@@ -153,7 +154,7 @@ export function LoginPage() {
             />
           </div>
           {fieldErrors.email && (
-            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.email}</p>
+            <p id="login-email-error" className="mt-1 text-sm font-medium text-rose-600">{fieldErrors.email}</p>
           )}
         </div>
 
@@ -180,7 +181,8 @@ export function LoginPage() {
               }}
               placeholder="Enter your password"
               aria-invalid={Boolean(fieldErrors.password)}
-              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-10 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
+              aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+              className={`w-full rounded-xl border bg-slate-50/60 py-2.5 pl-10 pr-14 text-base text-slate-900 outline-none transition focus:bg-white focus:ring-3 ${
                 fieldErrors.password
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                   : "border-slate-200 focus:border-teal-600 focus:ring-teal-600/15"
@@ -190,17 +192,18 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-500 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              aria-pressed={showPassword}
+              className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="mt-1 text-base font-medium text-rose-600">{fieldErrors.password}</p>
+            <p id="login-password-error" className="mt-1 text-sm font-medium text-rose-600">{fieldErrors.password}</p>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-0.5">
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600">
             <input
               type="checkbox"
@@ -212,7 +215,7 @@ export function LoginPage() {
           </label>
           <span className="inline-flex items-center gap-1 text-sm font-medium text-teal-700">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Encrypted Session
+            Protected access
           </span>
         </div>
 

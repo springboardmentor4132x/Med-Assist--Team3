@@ -352,13 +352,13 @@ export function SymptomSelectionPage() {
               </div>
 
               {/* A dropdown keeps filtering compact on phones and desktops. */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <label htmlFor="symptom-category" className="sr-only">Symptom category</label>
                 <select
                   id="symptom-category"
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 sm:max-w-64 pr-10"
+                  className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 pr-10 text-base text-slate-700 sm:max-w-64 sm:flex-1"
                 >
                   {categories.map((cat) => <option key={cat} value={cat}>{cat==="All"? "All categories":cat}</option>)}
                 </select>
@@ -478,7 +478,7 @@ export function SymptomSelectionPage() {
                 </p>
               </div>
             ):(
-              <div className="mt-3 max-h-[55svh] space-y-3 overflow-y-auto pr-1 lg:max-h-[28rem]">
+              <div className="mt-3 space-y-3 lg:max-h-[28rem] lg:overflow-y-auto lg:pr-1">
                 {selected.map((item) => {
                   const details=catalogMap.get(item.symptom_id);
                   return (
