@@ -20,6 +20,12 @@ API responses, including authorization errors, use private no-store headers. Cli
 
 Hosted PostgreSQL acceptance and release details are recorded in the release pull request. Production promotion requires the normal patient workflow and provider approval/consent/revocation checks against the isolated preview database first. Test operators created for preview acceptance must be disabled afterward; no production administrator is provisioned by these tests.
 
+## Administrator command follow-up
+
+The trusted operator command does not need the web runtime's JWT signing key. It refuses demo seeding in every environment and refuses a SQLite target for production before prompting for a password. The web application's production signing-key checks remain unchanged.
+
+All **19 targeted bootstrap/configuration/serverless tests passed**, including five new command-entry cases. A separate test against the isolated Neon preview database confirmed that a short, unusable local web signing key still fails web security validation while the database-authorized operator command creates a separate administrator successfully. That administrator signed into the preview's approval controls and was disabled afterward. No production administrator was created by the test.
+
 ## Remaining scope
 
 The final visual and physical Android/iOS checks remain unverified. The browser host was unavailable; alternative browser automation requires the user's explicit selection. Automated component tests are not device testing.

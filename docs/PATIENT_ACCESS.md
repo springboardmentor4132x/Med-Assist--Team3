@@ -18,11 +18,15 @@ Both approval and patient permission are required by a shared server-side policy
 No default administrator is created in production. A trusted operator with access to the intended database creates a **separate** administrator account:
 
 ```powershell
-# From backend, using that environment's private database and security configuration:
+# From backend, after privately configuring the intended DATABASE_URL:
+$env:ENVIRONMENT = "production"
+$env:SEED_DEMO_USERS = "false"
 python -m app.manage_admin --email your-separate-admin-email@example.com --full-name "Platform Administrator"
 ```
 
 The command prompts for the password twice without displaying it. Do not put passwords or database URLs in shell arguments, source control or chat. Keep production and preview database configuration separate. The command refuses an existing email instead of promoting or overwriting an existing patient account.
+
+No JWT signing key is required: this command does not serve HTTP or issue tokens. Keep Vercel's sensitive signing key in Vercel. The operator command always refuses demo seeding, and production provisioning refuses a default/local SQLite target. These checks do not change the web application's production JWT requirements.
 
 Sign in with the administrator account, open **Patient access**, verify a provider's identity through the operator's normal process, and choose **Approve provider**. The patient then signs in and grants access using that provider's email.
 
