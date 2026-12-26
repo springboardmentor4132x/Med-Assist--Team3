@@ -1,25 +1,41 @@
-# Vercel startup follow-up
+# Hosted preview acceptance
 
-## Confirmed failure and completed fixes
+## Deployment fixes
 
-Authenticated runtime logs for the original production deployment showed startup failing because `JWT_SECRET_KEY` was not configured. The project initially had no environment variables. A successful provider build had therefore not established application readiness.
+The original production deployment passed its build but failed at startup because its JWT secret was missing. Hosted checks also exposed JavaScript and CSS failures: the function excluded those files while automatic StaticFiles CDN promotion was unavailable for this project.
 
-The Vercel `medassist-ai` project now uses Node.js 22.x. Production and preview have separate private JWT secrets and the required production settings (`ENVIRONMENT=production`, `DEBUG=false`, `SEED_DEMO_USERS=false`). Secret values are stored in Vercel, not in this repository or report.
+The build now checks the real production entrypoint, frontend files, verified prediction model and PostgreSQL before accepting a release. It explicitly copies hashed frontend assets into `public/assets` for CDN delivery and retains the runtime asset fallback. The preflight verifies that published assets match the build. The complete Vercel configuration passes the provider schema; its exclusion pattern is **201 characters**, within the 256-character limit.
 
-The new build preflight imports the real serverless entrypoint, checks the frontend bundle, loads and exercises the prediction model, and performs a read-only PostgreSQL query. Failures report fixed remediation guidance without exposing settings values or database connection strings. Local environment files remain excluded from Git and deployment uploads.
+The `medassist-ai` project uses Node.js 22.x and separate Neon **Free** databases for production and preview. Each environment has a different private JWT secret, production mode, debug disabled and demo-user seeding disabled. No local SQLite database or real patient records were uploaded. Preview access remains protected; test credentials were supplied privately through the automation header.
 
-## Verification
+## Hosted workflow
 
-- All **17 targeted deployment and frontend-routing tests passed** under Python 3.12.16 (32.10 seconds). Four new cases verify that missing JWT configuration, SQLite, debug mode and demo-user seeding stop the build without exposing credentials.
-- An additional check with an unreachable PostgreSQL endpoint failed during the database phase with no traceback or credential output.
-- The complete configuration passes Vercel's published schema. The function exclusion pattern remains **215 characters**, below the 256-character limit.
-- Three load-harness guard checks reject arbitrary hosts, unapproved Vercel origins and URLs containing credentials. Hosted execution requires an exact HTTPS preview origin and explicit confirmation of a disposable database. Authorized Deployment Protection bypass credentials are accepted only through the process environment.
-- Vercel itself ran the new Python 3.12 build check on preview deployment `dpl_3DB1ZghQf3xyZhWfMKPh9XjUvpkH`. The frontend build completed, then the preflight rejected the missing PostgreSQL configuration. The provider correctly marked this preview **Error**, preventing it from being promoted as a healthy application.
+All **52 acceptance checks passed** against preview deployment `dpl_2Tv7vDQwCdQdZHtAxWdRdoVK9uLG`, built from commit `1492750`. Coverage includes:
 
-The earlier full regression and local workflow results are recorded in [the December 25 report](../2026-12-25/VERCEL.md). They do not replace hosted acceptance.
+- Healthy API startup, the React document, JavaScript/CSS CDN responses and direct application route refreshes.
+- Registration, sign-in, profile update and medical-history save/reload.
+- Saved symptoms, the 41-condition model, risk assessment and care recommendations.
+- All three report types, with PDF, HTML and JSON downloads and private cache headers.
+- Patient analytics, cross-patient access restrictions, restricted platform monitoring, logout and token revocation.
+- Disabled demo credentials, invalid prediction inputs, hidden files and missing API/assets.
 
-## Work blocked on provider consent
+See [hosted workflow results](hosted-smoke.json).
 
-Neon Free database creation requires acceptance of the Neon platform terms, privacy policy and Vercel Marketplace addendum. Consent is pending. No database resources or paid plans were created.
+## Concurrent workflows
 
-Once approved, create separate production and preview PostgreSQL resources, verify hosted workflows and persistence, and run the approved 10/25-user workload against preview data. Only then promote production and merge [PR 15](https://github.com/springboardmentor4132x/Med-Assist--Team3/pull/15) into `development`. The original public deployment is still failing; a healthy replacement and the final merge have **not** been verified.
+The approved workload ran on the isolated preview PostgreSQL database using synthetic accounts. Registration honoured its rate limit and was excluded from measurement. Each virtual user ran three complete workflows; measured requests were never retried.
+
+| Concurrent users | Complete workflows | Requests | Duration | Request P95 | Maximum request | Failures |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | 30 | 360 | 16.165 s | 809.31 ms | 1,250.36 ms | 0 |
+| 25 | 75 | 900 | 17.186 s | 733.07 ms | 2,244.54 ms | 0 |
+
+In total, **105 workflows and 1,260 requests completed without failures**. These are warm-model, closed-loop measurements from this client and region, not a cold-start or higher-capacity guarantee. See [load results and per-step timings](hosted-load-results.json).
+
+## Persistence and local regression
+
+A fresh preview deployment (`dpl_CREaaE6t3kW7wX6cZmyGaPdjGdQg`) retained the existing account, saved medical history and report ownership. This verifies persistence across deployment instances using the same hosted database. See [persistence results](hosted-persistence.json).
+
+The final targeted deployment/routing run passed **17 tests** in 21.52 seconds. An earlier run overlapping the local dependency installation hit one 30-second import timeout; the isolated rerun passed with unchanged code. The root production build passed, including asset publication, and the dependency audit reported zero findings. The earlier full runs of 157 backend and 57 frontend tests are documented in [the December 25 report](../2026-12-25/VERCEL.md).
+
+This report records preview acceptance. The release workflow merges the verified changes into `development`, deploys that branch using the separate production database, checks the production deployment and then promotes it. Monitoring and registration throttling remain local to each serverless instance. The earlier desktop/mobile browser review was local; real-device Safari and a fresh hosted visual review are separate from these HTTP checks.

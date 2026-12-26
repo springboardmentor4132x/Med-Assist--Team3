@@ -1,0 +1,270 @@
+{
+  "generated_at_utc": "2026-12-26T07:26:15.066129+00:00",
+  "environment": "preview",
+  "origin": "https://medassist-lv035dkka-pranay207s-projects.vercel.app",
+  "checks_passed": 52,
+  "passed": true,
+  "checks": [
+    {
+      "check": "application health",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "application HTML",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "CDN asset 1",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "CDN asset 2",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /login",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /register",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /dashboard",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /symptoms",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /medical-history",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /profile",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /reports",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "direct route /analytics",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "development demo accounts disabled",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "check": "reports require authentication",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "check": "unknown API route",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "check": "missing asset",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "check": "hidden file not served",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "check": "register patient",
+      "status": 201,
+      "passed": true
+    },
+    {
+      "check": "sign in",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "update profile",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "save medical history",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "reload medical history",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "save symptom assessment",
+      "status": 201,
+      "passed": true
+    },
+    {
+      "check": "comprehensive prediction",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "41-condition probability model",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "save risk assessment",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "save care recommendations",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "create disease-prediction report",
+      "status": 201,
+      "passed": true
+    },
+    {
+      "check": "disease-prediction pdf download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "disease-prediction html download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "disease-prediction json download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "create risk-assessment report",
+      "status": 201,
+      "passed": true
+    },
+    {
+      "check": "risk-assessment pdf download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "risk-assessment html download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "risk-assessment json download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "create patient-summary report",
+      "status": 201,
+      "passed": true
+    },
+    {
+      "check": "patient-summary pdf download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "patient-summary html download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "patient-summary json download",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "list saved reports",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "disease-predictions analytics",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "symptom-trends analytics",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "healthcare-insights analytics",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "platform monitoring restricted",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "check": "invalid prediction rejected",
+      "status": 422,
+      "passed": true
+    },
+    {
+      "check": "register separate patient",
+      "status": 201,
+      "passed": true
+    },
+    {
+      "check": "other patient cannot read report",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "check": "other patient cannot read analytics",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "check": "patient cannot use provider history access",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "check": "logout",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "logged-out access token rejected",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "check": "logged-out refresh token rejected",
+      "status": 401,
+      "passed": true
+    }
+  ],
+  "failure": null
+}

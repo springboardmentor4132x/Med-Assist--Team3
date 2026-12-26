@@ -40,3 +40,5 @@ Runtime dependencies are pinned in the root `requirements.txt`, compiled from `r
 `.vercelignore` keeps local databases, environment files, virtual environments, frontend dependency folders, generated assets, tests and raw training CSVs out of the upload. The build regenerates the frontend and public assets. Function exclusions omit frontend source while retaining the SPA HTML, asset fallback and model artifacts. CDN delivery uses the documented `public/` directory and does not depend on automatic StaticFiles promotion. Confirm the actual function size and cold-start behavior in the Vercel build; standard Python functions have an uncompressed size limit.
 
 References: [Vercel FastAPI](https://vercel.com/docs/frameworks/backend/fastapi), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [Postgres integrations](https://vercel.com/docs/postgres).
+
+Recorded preview acceptance: [December 26 hosted checks, persistence and 10/25-user workload](validation/2026-12-26/VERCEL.md).
