@@ -12,6 +12,7 @@
 **/*.sqlite3
 **/*.tsbuildinfo
 frontend/dist/
+public/assets/
 frontend/src/test/
 backend/tests/
 backend/scripts/

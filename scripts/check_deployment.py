@@ -28,10 +28,14 @@ def main() -> int:
         import main as entrypoint
 
         phase = "frontend bundle"
-        hint = "Run the frontend production build and include frontend/dist/index.html and its assets."
+        hint = "Run the root production build and include frontend/dist/index.html, its assets and public/assets."
         bundle = PROJECT_ROOT / "frontend" / "dist"
-        if not (bundle / "index.html").is_file() or not any((bundle / "assets").glob("*.js")):
+        assets = list((bundle / "assets").glob("*"))
+        if not (bundle / "index.html").is_file() or not any(asset.suffix == ".js" for asset in assets):
             raise RuntimeError("Frontend bundle is incomplete")
+        for asset in assets:
+            if asset.is_file() and asset.read_bytes() != (PROJECT_ROOT / "public" / "assets" / asset.name).read_bytes():
+                raise RuntimeError("Published frontend assets differ from the build")
 
         phase = "prediction model"
         hint = "Include the verified model artifacts and install the pinned runtime requirements."

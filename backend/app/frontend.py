@@ -9,8 +9,9 @@ from fastapi.staticfiles import StaticFiles
 def mount_frontend(app: FastAPI, directory: Path) -> None:
     """Expose hashed assets and route browser pages to the built SPA document.
 
-    Vercel promotes this StaticFiles mount to its CDN at build time. The HTML
-    remains available to the function for React Router's direct page requests.
+    The root build also copies public assets to Vercel's public/ CDN directory.
+    This mount serves local requests and remains a runtime fallback. The HTML
+    stays available to the function for React Router's direct page requests.
     API and asset errors must never turn into a successful HTML response.
     """
     app.mount("/assets", StaticFiles(directory=directory / "assets", check_dir=False), name="frontend-assets")

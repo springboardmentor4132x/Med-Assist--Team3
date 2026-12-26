@@ -1,6 +1,6 @@
 # Deploy MedAssist AI on Vercel
 
-Use the **repository root** as the Vercel project's Root Directory. The root `vercel.json` selects FastAPI, `.python-version` selects Python 3.12, and `main.py` exports the existing application. Select Node.js **22.x** in the Vercel project settings to match the root `package.json`. The build installs the locked frontend dependencies, builds React and runs `scripts/check_deployment.py` with the managed Python runtime. FastAPI serves page refreshes through the built SPA document, while Vercel promotes the `/assets` StaticFiles mount to its CDN. API paths and the frontend share one origin; leave `VITE_API_BASE_URL` unset.
+Use the **repository root** as the Vercel project's Root Directory. The root `vercel.json` selects FastAPI, `.python-version` selects Python 3.12, and `main.py` exports the existing application. Select Node.js **22.x** in the Vercel project settings to match the root `package.json`. The build installs the locked frontend dependencies, builds React, copies its hashed assets to `public/assets` for Vercel CDN delivery and runs `scripts/check_deployment.py` with the managed Python runtime. FastAPI serves page refreshes through the built SPA document and retains a local/runtime asset fallback. API paths and the frontend share one origin; leave `VITE_API_BASE_URL` unset.
 
 ## Database and environment
 
@@ -37,6 +37,6 @@ The build preflight imports the actual serverless entrypoint, checks the built f
 
 Runtime dependencies are pinned in the root `requirements.txt`, compiled from `requirements.in`. Training tools, test tools and pandas are excluded from the deployed environment; the bundled prediction model and its required data files remain included. Development and dataset rebuilding continue to use `backend/requirements.txt`.
 
-`.vercelignore` keeps local databases, environment files, virtual environments, frontend dependency folders, tests and raw training CSVs out of the upload. Function exclusions also omit frontend source and CDN assets from the Python bundle while retaining the SPA HTML and model artifacts. Confirm the actual function size and cold-start behavior in the Vercel build; standard Python functions have an uncompressed size limit.
+`.vercelignore` keeps local databases, environment files, virtual environments, frontend dependency folders, generated assets, tests and raw training CSVs out of the upload. The build regenerates the frontend and public assets. Function exclusions omit frontend source while retaining the SPA HTML, asset fallback and model artifacts. CDN delivery uses the documented `public/` directory and does not depend on automatic StaticFiles promotion. Confirm the actual function size and cold-start behavior in the Vercel build; standard Python functions have an uncompressed size limit.
 
 References: [Vercel FastAPI](https://vercel.com/docs/frameworks/backend/fastapi), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [Postgres integrations](https://vercel.com/docs/postgres).
