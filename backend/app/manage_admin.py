@@ -55,13 +55,27 @@ def main() -> int:
     parser.add_argument("--email", required=True)
     parser.add_argument("--full-name", required=True)
     args = parser.parse_args()
-    password = getpass("Administrator password: ")
-    if password != getpass("Confirm administrator password: "):
-        print("Passwords do not match.")
-        return 1
     try:
         settings = get_settings()
-        settings.validate_security()
+        # This trusted database command never serves HTTP or issues JWTs. Keep
+        # the signing key private in the web runtime, and never seed demo users.
+        if settings.SEED_DEMO_USERS:
+            raise RuntimeError(
+                "Disable demo seeding before administrator provisioning."
+            )
+        if (
+            settings.ENVIRONMENT == "production"
+            and not settings.DATABASE_URL.startswith(
+                ("postgres://", "postgresql://", "postgresql+psycopg://")
+            )
+        ):
+            raise RuntimeError(
+                "Production provisioning requires the intended PostgreSQL database."
+            )
+        password = getpass("Administrator password: ")
+        if password != getpass("Confirm administrator password: "):
+            print("Passwords do not match.")
+            return 1
         init_db(engine, settings)
         with SessionLocal() as db:
             create_administrator(db, args.full_name, args.email, password)
@@ -72,7 +86,7 @@ def main() -> int:
         return 1
     except (SQLAlchemyError, RuntimeError):
         print(
-            "Administrator was not created. Verify the database and security configuration."
+            "Administrator was not created. Verify the database/environment configuration and disable demo seeding."
         )
         return 1
     print(
