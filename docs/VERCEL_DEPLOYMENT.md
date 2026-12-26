@@ -1,6 +1,6 @@
 # Deploy MedAssist AI on Vercel
 
-Use the **repository root** as the Vercel project's Root Directory. The root `vercel.json` selects FastAPI, `.python-version` selects Python 3.12, and `main.py` exports the existing application. The build installs the locked frontend dependencies and builds React. FastAPI serves page refreshes through the built SPA document, while Vercel promotes the `/assets` StaticFiles mount to its CDN. API paths and the frontend share one origin; leave `VITE_API_BASE_URL` unset.
+Use the **repository root** as the Vercel project's Root Directory. The root `vercel.json` selects FastAPI, `.python-version` selects Python 3.12, and `main.py` exports the existing application. Select Node.js **22.x** in the Vercel project settings to match the root `package.json`. The build installs the locked frontend dependencies, builds React and runs `scripts/check_deployment.py` with the managed Python runtime. FastAPI serves page refreshes through the built SPA document, while Vercel promotes the `/assets` StaticFiles mount to its CDN. API paths and the frontend share one origin; leave `VITE_API_BASE_URL` unset.
 
 ## Database and environment
 
@@ -21,6 +21,8 @@ Provider URLs using `postgres://` or `postgresql://` select the installed psycop
 
 Vercel deployments reject local SQLite, development mode, debug mode, the default JWT secret and seeded demo accounts. The database starts without the public development login accounts. Register a new application account through the deployed site; administrator access requires deliberate provisioning by the project owner.
 
+The build preflight imports the actual serverless entrypoint, checks the built frontend, loads and exercises the verified prediction model, and runs a read-only PostgreSQL readiness query. Missing settings or an unavailable database fail the build before it can replace production. This check does not initialize tables or seed accounts. It reports fixed remediation messages without printing secrets or connection strings. Environment changes apply to new deployments; redeploy after correcting them. A successful build still needs the hosted workflow checks below.
+
 ## Deployment workflow
 
 1. Connect the correct Vercel account/team and link this repository at its root.
@@ -30,6 +32,8 @@ Vercel deployments reject local SQLite, development mode, debug mode, the defaul
 5. Open `/dashboard`, `/reports` and `/analytics` directly and refresh them. An unknown API route must return a JSON error, and a missing JavaScript asset must return 404.
 6. Repeat the approved concurrent-user checks against isolated hosted test data, including PostgreSQL persistence across instance restarts. Monitoring and the in-memory registration limiter are process-local; they do not aggregate across serverless instances.
 7. Promote the verified deployment to production. Do not enable paid features or change billing plans as part of a free internship demo.
+
+`backend/scripts/validate_load.py` accepts localhost by default. For hosted validation, pass the unique HTTPS Vercel **preview** origin as both `--base-url` and `--staging-origin`, together with `--disposable-database`, `--database-label`, `--users 10 25` and `--output`. Confirm the preview uses its separate test database first. If Deployment Protection is enabled, supply its authorized bypass secret through `MEDASSIST_PREVIEW_BYPASS_SECRET` in the process environment. Do not place that value in command arguments or result files. Account setup is excluded from measurement and respects registration throttling; measured requests are never retried.
 
 Runtime dependencies are pinned in the root `requirements.txt`, compiled from `requirements.in`. Training tools, test tools and pandas are excluded from the deployed environment; the bundled prediction model and its required data files remain included. Development and dataset rebuilding continue to use `backend/requirements.txt`.
 

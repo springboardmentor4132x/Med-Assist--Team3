@@ -46,3 +46,23 @@ def test_vercel_entry_exports_application_without_connecting_during_build():
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     assert "MedAssist AI" in result.stdout
+
+
+@pytest.mark.parametrize("overrides", [
+    {"JWT_SECRET_KEY": ""},
+    {"DATABASE_URL": "sqlite:///:memory:"},
+    {"DEBUG": "true"},
+    {"SEED_DEMO_USERS": "true"},
+])
+def test_provider_build_rejects_unsafe_settings_without_printing_secrets(overrides):
+    private_value = "do-not-print-this-test-secret-1234567890"
+    variables = {**os.environ, "ENVIRONMENT": "production", "DEBUG": "false",
+                 "JWT_SECRET_KEY": private_value, "SEED_DEMO_USERS": "false",
+                 "DATABASE_URL": f"postgresql://qa:{private_value}@localhost/medassist", **overrides}
+    result = subprocess.run([sys.executable, "scripts/check_deployment.py"],
+                            cwd=Path(__file__).resolve().parents[2], env=variables,
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 1
+    assert "Deployment check failed during production startup" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert private_value not in result.stdout + result.stderr
