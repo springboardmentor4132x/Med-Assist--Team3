@@ -24,7 +24,7 @@ Commands, with dependencies installed from the repository manifests:
 cd backend
 python -m pytest -q
 cd ../frontend
-npm test -- --maxWorkers=2 --minWorkers=1
+npm test -- --maxWorkers=2
 npm run build
 ```
 
@@ -86,6 +86,8 @@ Docker is unavailable on this workstation. The actual Linux container build and 
 
 ## Deployment remains last
 
-Before public deployment, select the hosting account, hostname and PostgreSQL instance; build and run the containers in the target environment; configure `ENVIRONMENT=production`, `DEBUG=false`, a private random `JWT_SECRET_KEY`, `SEED_DEMO_USERS=false`, the PostgreSQL `DATABASE_URL`, and the allowed HTTPS origins. The checked-in default Compose configuration is for local development.
+Vercel was subsequently selected for hosting. See [Vercel preparation and separate runtime checks](VERCEL.md) and [the deployment guide](../../VERCEL_DEPLOYMENT.md). Docker remains an option for local development and container hosting; it is not a prerequisite for this Vercel setup. The checked-in default Compose configuration is for local development.
+
+Before public deployment, connect the hosting account and PostgreSQL instance; configure `ENVIRONMENT=production`, `DEBUG=false`, a private random `JWT_SECRET_KEY`, `SEED_DEMO_USERS=false`, the PostgreSQL `DATABASE_URL`, and any required allowed HTTPS origins.
 
 Verify TLS, persistence across restarts, database backup/restore, direct route refresh, report downloads, and the same 10/25-user workload against isolated staging data on PostgreSQL before final release. Do not publish development credentials or import this validation database. Complete the remaining device/browser review for the intended audience. No public deployment has been performed by this validation work.

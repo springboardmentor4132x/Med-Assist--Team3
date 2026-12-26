@@ -1,0 +1,9 @@
+{
+  "environment": "preview",
+  "persistence_across_deployments": true,
+  "checks": [
+    "existing account sign-in",
+    "saved medical history",
+    "saved report ownership"
+  ]
+}

@@ -1,4 +1,4 @@
-"""Local-only concurrent assessment acceptance test using synthetic patient accounts.
+"""Concurrent assessment acceptance test using synthetic patient accounts.
 
 Run against a server configured with a DISPOSABLE database, never patient data.
 Setup honours authentication throttling; measured requests are never retried.
@@ -37,16 +37,29 @@ def latency_summary(values):
 
 async def run(args):
     parsed = urlparse(args.base_url)
-    if parsed.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed.scheme != "http":
-        raise SystemExit("This harness only accepts a local HTTP server with disposable QA data.")
+    local = parsed.hostname in {"localhost", "127.0.0.1", "::1"} and parsed.scheme == "http"
+    staging = (
+        parsed.scheme == "https" and parsed.hostname is not None
+        and parsed.hostname.endswith(".vercel.app") and parsed.username is None
+        and parsed.password is None and parsed.port is None and parsed.path in {"", "/"}
+        and not parsed.query and not parsed.fragment
+        and args.staging_origin is not None
+        and args.staging_origin.rstrip("/") == args.base_url.rstrip("/")
+    )
+    if not (local or staging):
+        raise SystemExit("Use a local HTTP server, or explicitly allow one HTTPS Vercel preview with --staging-origin.")
     if not args.disposable_database:
         raise SystemExit("Pass --disposable-database only after configuring an isolated QA database.")
+    preview_headers = {}
+    if staging and os.environ.get("MEDASSIST_PREVIEW_BYPASS_SECRET"):
+        preview_headers["x-vercel-protection-bypass"] = os.environ["MEDASSIST_PREVIEW_BYPASS_SECRET"]
     prefix = "qa-load-" + uuid4().hex[:12]
     password = "QA-" + uuid4().hex + "9a"
     tokens = []
     setup_throttles = 0
     limits = httpx.Limits(max_connections=max(args.users) + 5, max_keepalive_connections=max(args.users) + 5)
-    async with httpx.AsyncClient(base_url=args.base_url.rstrip("/"), timeout=30, limits=limits, trust_env=False) as client:
+    async with httpx.AsyncClient(base_url=args.base_url.rstrip("/"), timeout=30, limits=limits,
+                                 headers=preview_headers, trust_env=False) as client:
         (await client.get("/health")).raise_for_status()
         for index in range(max(args.users)):
             while True:
@@ -88,7 +101,7 @@ async def run(args):
                 nonlocal completed
                 await gate.wait()
                 async with httpx.AsyncClient(base_url=args.base_url.rstrip("/"), timeout=30, trust_env=False,
-                    headers={"Authorization": "Bearer " + token},
+                    headers={**preview_headers, "Authorization": "Bearer " + token},
                     limits=httpx.Limits(max_connections=2, max_keepalive_connections=2, keepalive_expiry=2)) as virtual_client:
                     for _ in range(args.iterations):
                         try:
@@ -150,7 +163,8 @@ async def run(args):
             print(json.dumps({key: phase[key] for key in ("concurrent_users", "workflows_completed", "requests", "duration_seconds", "latency", "passed")}), flush=True)
     result = {"generated_at_utc": datetime.now(timezone.utc).isoformat(), "database": args.database_label,
               "runtime": {"python": platform.python_version(), "os": platform.platform(), "logical_cpus": os.cpu_count()},
-              "method": "Closed-loop authenticated synthetic patients, zero think time, warm model, independent HTTP client per user; keep-alive expiry 2s; one local API process; setup excluded; no measured retries",
+              "target": "isolated Vercel preview" if staging else "local API process",
+              "method": "Closed-loop authenticated synthetic patients, zero think time, warm model, independent HTTP client per user; keep-alive expiry 2s; setup excluded; no measured retries",
               "timeout_seconds": 30, "setup_throttles_respected": setup_throttles, "phases": phases}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -160,6 +174,7 @@ async def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--staging-origin", help="Exact HTTPS Vercel preview origin backed by an isolated disposable database")
     parser.add_argument("--users", nargs="+", type=int, choices=range(1, 26), default=[10, 25])
     parser.add_argument("--iterations", type=int, choices=range(1, 11), default=3)
     parser.add_argument("--disposable-database", action="store_true")

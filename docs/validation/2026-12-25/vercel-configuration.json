@@ -1,0 +1,13 @@
+{
+  "checked_at_utc": "2026-12-25T12:28:37.818727+00:00",
+  "schema_url": "https://openapi.vercel.sh/vercel.json",
+  "schema_sha256": "38470a78a58b968f49fdd2e169b29e11435eeffcd8cc724c1b2daeb7f4bfb446",
+  "validator": "jsonschema Draft7Validator",
+  "complete_configuration_valid": true,
+  "previous_exclude_files_characters": 401,
+  "corrected_exclude_files_characters": 215,
+  "maximum_characters": 256,
+  "glob_exclusion_checks_passed": 17,
+  "required_runtime_file_checks_passed": 9,
+  "hosted_deployment_verified": false
+}

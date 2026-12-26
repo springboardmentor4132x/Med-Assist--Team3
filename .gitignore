@@ -16,9 +16,12 @@ dist/
 build/
 
 # Environment & Secrets
+.vercel/
 .env
 .env.local
 .env.*.local
+.env*
+!.env.example
 
 # Local SQLite databases
 *.db
@@ -28,6 +31,7 @@ build/
 # Node / Frontend
 node_modules/
 frontend/dist/
+public/assets/
 frontend/.vite/
 *.tsbuildinfo
 npm-debug.log*

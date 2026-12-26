@@ -94,6 +94,8 @@ python -m venv .venv
 
 ### 2. Frontend (React + Vite + Tailwind CSS)
 
+Use Node 22.22.2 or later in the Node 22 series. The Vercel configuration selects Node 22.
+
 ```powershell
 cd frontend
 npm install
@@ -120,3 +122,7 @@ npm run build
 ```powershell
 docker compose up --build
 ```
+
+### 5. Vercel deployment
+
+See [the Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) for the single-project React/FastAPI setup. Import the repository root, connect persistent PostgreSQL, and configure private production environment variables before deploying. Local SQLite databases and development demo accounts are excluded from deployment. Cloud verification and a live URL are still pending.

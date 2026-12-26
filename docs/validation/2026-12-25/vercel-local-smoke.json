@@ -1,0 +1,127 @@
+{
+  "environment": "Local Vercel entrypoint; Python 3.12.16; pinned runtime-only dependencies; disposable SQLite",
+  "checks_passed": 30,
+  "checks": [
+    {
+      "step": "/health",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/auth/register",
+      "status": 201
+    },
+    {
+      "step": "/api/v1/medical-history/me",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/symptoms/submit",
+      "status": 201
+    },
+    {
+      "step": "/api/v1/predictions/comprehensive",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/risk/categorize",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/recommendations/comprehensive",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/disease-prediction",
+      "status": 201
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/risk-assessment",
+      "status": 201
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/patient-summary",
+      "status": 201
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/reports/{id}/download",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/analytics/disease-predictions",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/analytics/symptom-trends",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/analytics/healthcare-insights",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/analytics/system-performance",
+      "status": 403
+    },
+    {
+      "step": "/dashboard",
+      "status": 200
+    },
+    {
+      "step": "/reports",
+      "status": 200
+    },
+    {
+      "step": "/analytics",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/missing",
+      "status": 404
+    },
+    {
+      "step": "/assets/missing.js",
+      "status": 404
+    },
+    {
+      "step": "/api/v1/auth/logout",
+      "status": 200
+    },
+    {
+      "step": "/api/v1/auth/me",
+      "status": 401
+    }
+  ],
+  "hosted_deployment_verified": false
+}
