@@ -1,0 +1,201 @@
+{
+  "environment": "isolated local synthetic fixtures",
+  "checks_passed": 39,
+  "checks": [
+    {
+      "role": "doctor",
+      "check": "patient_summary pdf",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "patient_summary html",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "patient_summary json",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "risk_assessment pdf",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "risk_assessment html",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "risk_assessment json",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "disease_prediction pdf",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "disease_prediction html",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "disease_prediction json",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "disease-predictions analytics",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "symptom-trends analytics",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "healthcare-insights analytics",
+      "status": 200
+    },
+    {
+      "role": "doctor",
+      "check": "system monitoring permissions",
+      "status": 403
+    },
+    {
+      "role": "clinic",
+      "check": "patient_summary pdf",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "patient_summary html",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "patient_summary json",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "risk_assessment pdf",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "risk_assessment html",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "risk_assessment json",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "disease_prediction pdf",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "disease_prediction html",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "disease_prediction json",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "disease-predictions analytics",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "symptom-trends analytics",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "healthcare-insights analytics",
+      "status": 200
+    },
+    {
+      "role": "clinic",
+      "check": "system monitoring permissions",
+      "status": 403
+    },
+    {
+      "role": "admin",
+      "check": "patient_summary pdf",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "patient_summary html",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "patient_summary json",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "risk_assessment pdf",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "risk_assessment html",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "risk_assessment json",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "disease_prediction pdf",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "disease_prediction html",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "disease_prediction json",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "disease-predictions analytics",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "symptom-trends analytics",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "healthcare-insights analytics",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "check": "system monitoring permissions",
+      "status": 200
+    }
+  ]
+}

@@ -283,14 +283,14 @@ export function PatientMedicalHistoryViewPage() {
 
             {/* Integrated Symptom Assessments History */}
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ClipboardList className="h-5 w-5 text-teal-700" />
-                  <h3 className="text-base font-bold text-slate-900">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-2">
+                  <ClipboardList className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
+                  <h3 className="min-w-0 text-base font-bold text-slate-900">
                     Integrated Symptom Assessments ({assessments.length})
                   </h3>
                 </div>
-                <span className="text-base text-slate-500">
+                <span className="shrink-0 text-sm text-slate-500">
                   Newest first
                 </span>
               </div>
@@ -306,21 +306,23 @@ export function PatientMedicalHistoryViewPage() {
                       key={item.assessment_id}
                       className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 flex-col items-start gap-2">
                           <span className="text-base font-bold text-slate-900">
                             Assessment #{item.assessment_id}
                           </span>
-                          <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-sm font-semibold capitalize text-teal-800">
-                            Coherence: {item.cluster_coherence}
-                          </span>
-                          {item.has_red_flags && (
-                            <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-sm font-semibold text-rose-800">
-                              Red Flags: {item.red_flag_symptoms.join(", ")}
+                          <div className="flex max-w-full flex-wrap gap-2">
+                            <span className="max-w-full rounded-full bg-teal-100 px-2.5 py-0.5 text-sm font-semibold capitalize text-teal-800">
+                              Coherence: {item.cluster_coherence}
                             </span>
-                          )}
+                            {item.has_red_flags && (
+                              <span className="max-w-full rounded-full bg-rose-100 px-2.5 py-0.5 text-sm font-semibold text-rose-800">
+                                Red Flags: {item.red_flag_symptoms.join(", ")}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <span className="text-base text-slate-500">
+                        <span className="shrink-0 text-sm text-slate-500">
                           {new Date(item.created_at).toLocaleString()}
                         </span>
                       </div>
