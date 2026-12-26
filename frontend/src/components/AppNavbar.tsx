@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Stethoscope,
+  ShieldCheck,
   User as UserIcon,
   X,
 } from "lucide-react";
@@ -42,7 +43,8 @@ export function AppNavbar() {
 
   const navItems = [
     { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { to: "/symptoms", label: "Check symptoms", icon: HeartPulse },
+    isPatient ? { to: "/symptoms", label: "Check symptoms", icon: HeartPulse }
+      : { to: "/patient-access", label: "Patient access", icon: ShieldCheck },
     isPatient
       ? { to: "/medical-history", label: "Health history", icon: ClipboardList }
       : { to: "/patient-history", label: "Patient Records", icon: ClipboardList },

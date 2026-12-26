@@ -5,8 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.medical_history import MedicalHistory
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.schemas.medical_history import MedicalHistoryUpdateRequest
+from app.services.patient_access_service import authorize_patient
 
 
 def get_or_initialize_history(db: Session, user_id: int) -> MedicalHistory:
@@ -52,13 +53,7 @@ def upsert_patient_history(
     return history
 
 
-def get_patient_history_for_provider(db: Session, patient_id: int) -> MedicalHistory:
+def get_patient_history_for_provider(db: Session, actor: User, patient_id: int) -> MedicalHistory:
     """Retrieve a specific patient's history for authorized doctors, clinics, or admins."""
-    patient = db.get(User, patient_id)
-    if patient is None or patient.role != UserRole.PATIENT.value:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Patient record not found.",
-        )
-
+    authorize_patient(db, actor, patient_id)
     return get_or_initialize_history(db, patient_id)

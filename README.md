@@ -71,6 +71,7 @@ Implements the **User Management & API Security Layer** defined in the MedAssist
 - **Login & Credential Verification (`backend/`)**: FastAPI `/api/v1/auth/login`, `/api/v1/auth/token` (OAuth2 password flow), and `/api/v1/auth/register` with `bcrypt` password verification, email normalization, failed-login tracking, temporary account lockout, and sliding-window rate limiting.
 - **JWT Generation & Rotation**: HS256 signed short-lived access tokens + refresh token rotation (`POST /api/v1/auth/refresh`) with unique `jti` claims.
 - **Protected API Routes & RBAC**: `get_current_user` and `require_roles(...)` dependencies enforcing access across `patient`, `doctor`, `clinic`, and `admin` roles (`/api/v1/auth/me`, `/api/v1/protected/dashboard`, `/patient/profile`, `/doctor/workspace`, `/clinic/overview`, `/admin/audit-logs`).
+- **Patient-Controlled Provider Access**: Doctor and Clinic accounts need administrator approval and each patient's explicit permission before accessing their records. Patients manage sharing at `/patient-access`; administrators approve providers there. See [access policy and administrator setup](docs/PATIENT_ACCESS.md).
 - **Logout & Token Revocation**: `POST /api/v1/auth/logout` revokes access and refresh token `jti` identifiers server-side and records audit trail entries.
 - **Structured Authentication Error Handling**: Consistent JSON errors (`error_code`, `detail`, `status_code`) across invalid credentials (`401`), expired/tampered/revoked JWTs (`401`), inactive accounts & insufficient RBAC permissions (`403`), account lockouts (`423`), rate limiting (`429`), and validation errors (`422`).
 
@@ -78,7 +79,7 @@ Implements the **User Management & API Security Layer** defined in the MedAssist
 
 ## Quick Start (Local Development)
 
-The latest UI, complete patient workflow, concurrency results, and deployment preparation checks are recorded in [the 25 December validation report](docs/validation/2026-12-25/README.md). It distinguishes local checks from remaining cloud, PostgreSQL, and device validation.
+Local UI and workflow checks are recorded in [the 25 December validation report](docs/validation/2026-12-25/README.md). Subsequent [hosted PostgreSQL and 10/25-user checks](docs/validation/2026-12-26/VERCEL.md) and [role layout checks](docs/validation/2026-12-26/RESPONSIVE_LAYOUT.md) distinguish completed verification from remaining device checks.
 
 ### 1. Backend (FastAPI + Python 3.11+)
 
@@ -125,4 +126,4 @@ docker compose up --build
 
 ### 5. Vercel deployment
 
-See [the Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) for the single-project React/FastAPI setup. Import the repository root, connect persistent PostgreSQL, and configure private production environment variables before deploying. Local SQLite databases and development demo accounts are excluded from deployment. Cloud verification and a live URL are still pending.
+The application is deployed at [MedAssist AI](https://medassist-ai-beige.vercel.app). See [the Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) for the single-project React/FastAPI setup. Import the repository root, connect persistent PostgreSQL, and configure private production environment variables before deploying. Local SQLite databases and development demo accounts are excluded from deployment. New production administrator accounts require [trusted operator provisioning](docs/PATIENT_ACCESS.md); deployment does not create a default administrator.

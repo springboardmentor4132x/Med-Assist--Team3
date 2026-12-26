@@ -23,6 +23,8 @@ Vercel deployments reject local SQLite, development mode, debug mode, the defaul
 
 The build preflight imports the actual serverless entrypoint, checks the built frontend, loads and exercises the verified prediction model, and runs a read-only PostgreSQL readiness query. Missing settings or an unavailable database fail the build before it can replace production. This check does not initialize tables or seed accounts. It reports fixed remediation messages without printing secrets or connection strings. Environment changes apply to new deployments; redeploy after correcting them. A successful build still needs the hosted workflow checks below.
 
+Provider access requires administrator approval and patient permission. Existing provider accounts are not automatically approved by deployment. See [patient access and first-administrator setup](PATIENT_ACCESS.md). Use a separate administrator account; deployment does not create one or promote an existing patient account.
+
 ## Deployment workflow
 
 1. Connect the correct Vercel account/team and link this repository at its root.

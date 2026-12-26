@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_current_user
-from app.models import HealthRiskAssessment, User
+from app.api.deps import get_db, require_roles
+from app.models import HealthRiskAssessment, User, UserRole
 from app.services.health_risk_service import calculate_health_risk
 from app.services.medical_history_service import get_or_initialize_history
 from app.services.brfss_service import load_brfss_reference
@@ -32,7 +32,7 @@ def get_population_reference():
 def calculate_risk(
     request: HealthRiskRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(UserRole.PATIENT)),
 ):
     # Fetch the authenticated patient's saved medical history.
     history = get_or_initialize_history(db, current_user.id)

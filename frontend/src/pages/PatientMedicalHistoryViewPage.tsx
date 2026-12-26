@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Activity,
   AlertCircle,
@@ -20,7 +21,8 @@ import type { MedicalHistory } from "../types/medicalHistory";
 import type { IntegratedSymptomAssessmentResponse } from "../types/symptoms";
 
 export function PatientMedicalHistoryViewPage() {
-  const [patientIdInput, setPatientIdInput] = useState("");
+  const [searchParams] = useSearchParams();
+  const [patientIdInput, setPatientIdInput] = useState(searchParams.get("patient_id") || "");
   const [history, setHistory] = useState<MedicalHistory | null>(null);
   const [assessments, setAssessments] = useState<
     IntegratedSymptomAssessmentResponse[]
@@ -72,6 +74,7 @@ export function PatientMedicalHistoryViewPage() {
           <p className="mt-1 text-base text-slate-500">
             Enter a Patient ID to review their baseline conditions, allergies, medications, lifestyle risks, and integrated symptom assessments.
           </p>
+          <Link to="/patient-access" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline underline-offset-4">View access permissions and shared patients</Link>
         </div>
 
         {/* Search Bar */}
@@ -114,7 +117,7 @@ export function PatientMedicalHistoryViewPage() {
               Ready to Look Up a Patient Record
             </h3>
             <p className="mx-auto mt-1.5 max-w-md text-base leading-relaxed text-slate-500">
-              Enter a numeric Patient User ID above (for example, <span className="font-semibold text-slate-700">1</span> for the seeded demo patient) to review their baseline conditions, medications, allergies, and lifestyle profile.
+              Enter the ID of a patient who has granted you access. Doctor and Clinic accounts also require administrator approval.
             </p>
           </div>
         )}

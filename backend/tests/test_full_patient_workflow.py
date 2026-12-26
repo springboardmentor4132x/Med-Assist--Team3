@@ -78,6 +78,9 @@ def test_complete_patient_workflow_reports_analytics_permissions_and_logout(clie
     assert client.get("/api/v1/analytics/system-performance", headers=headers).status_code == 403
     assert client.get("/api/v1/analytics/disease-predictions?scope=platform", headers=headers).status_code == 403
     doctor = login_headers(client, "doctor")
+    assert client.get(f"/api/v1/medical-history/patient/{patient_id}", headers=doctor).status_code == 404
+    shared = client.put("/api/v1/access/grants", headers=headers, json={"provider_email": "doctor@medassist.ai"})
+    assert shared.status_code == 200
     assert client.get(f"/api/v1/medical-history/patient/{patient_id}", headers=doctor).status_code == 200
     assert client.get("/api/v1/analytics/symptom-trends", headers=doctor, params={**params, "patient_id": patient_id}).status_code == 200
     other = login_headers(client)

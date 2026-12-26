@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   UserRound,
   Mail,
@@ -238,6 +238,7 @@ export function ProfilePage() {
           <p className="mt-1 text-base text-slate-500">
             View and manage your MedAssist AI account information.
           </p>
+          <Link to="/patient-access" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline underline-offset-4">Manage patient access and record sharing</Link>
         </div>
 
         {error && (

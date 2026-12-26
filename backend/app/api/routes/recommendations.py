@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import (
@@ -38,6 +38,7 @@ from app.services.preventive_care_service import (
     generate_preventive_care_suggestions,
 )
 from app.services.medical_history_service import get_or_initialize_history
+from app.services.patient_access_service import authorize_patient
 
 router = APIRouter(prefix="/recommendations", tags=["Treatment Recommendations"])
 
@@ -138,6 +139,8 @@ def get_comprehensive_recommendations(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ) -> ComprehensiveRecommendationResponse:
+    if current_user is not None and current_user.role != UserRole.PATIENT.value:
+        raise HTTPException(403, "Personal care plans require a patient account. Use Patient Records to review an authorized patient.")
     history = _load_effective_history(payload, db, current_user)
     plan = generate_comprehensive_recommendations(payload, medical_history=history)
 
@@ -155,7 +158,7 @@ def get_comprehensive_recommendations(
 )
 def get_my_recommendation_plans(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(UserRole.PATIENT)),
 ) -> list[SavedRecommendationPlanItem]:
     return list_user_recommendation_plans(db, current_user.id)
 
@@ -172,6 +175,7 @@ def get_patient_recommendation_plans(
         require_roles(UserRole.DOCTOR, UserRole.CLINIC, UserRole.ADMIN)
     ),
 ) -> list[SavedRecommendationPlanItem]:
+    authorize_patient(db, _clinician, patient_id)
     return list_user_recommendation_plans(db, patient_id)
 
 

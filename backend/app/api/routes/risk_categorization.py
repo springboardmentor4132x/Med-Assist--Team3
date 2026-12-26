@@ -13,6 +13,7 @@ from app.schemas.risk_categorization import (
     SavedRiskAssessmentItem,
 )
 from app.services.medical_history_service import get_or_initialize_history
+from app.services.patient_access_service import authorize_patient
 from app.services.risk_categorization_service import (
     categorize_patient_risk,
     list_user_risk_assessments,
@@ -37,6 +38,8 @@ def categorize_risk_endpoint(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ) -> RiskCategorizationResponse:
+    if current_user is not None and current_user.role != UserRole.PATIENT.value:
+        raise HTTPException(403, "Personal assessments require a patient account. Use Patient Records to review an authorized patient.")
     if not payload.symptoms:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -82,7 +85,7 @@ def categorize_risk_endpoint(
 )
 def get_my_risk_assessments(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(UserRole.PATIENT)),
 ) -> list[SavedRiskAssessmentItem]:
     return list_user_risk_assessments(db, current_user.id)
 
@@ -99,4 +102,5 @@ def get_patient_risk_assessments(
         require_roles(UserRole.DOCTOR, UserRole.CLINIC, UserRole.ADMIN)
     ),
 ) -> list[SavedRiskAssessmentItem]:
+    authorize_patient(db, _clinician, patient_id)
     return list_user_risk_assessments(db, patient_id)

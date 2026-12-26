@@ -8,8 +8,8 @@ import type { RegisterPayload } from "../types/auth";
 
 const ROLE_OPTIONS: Array<{ value: RegisterPayload["role"]; label: string; hint: string }> = [
   { value: "patient", label: "Patient", hint: "Symptom checker, medical history & personal health insights" },
-  { value: "doctor", label: "Doctor", hint: "Clinical triage & authorized patient record review" },
-  { value: "clinic", label: "Clinic", hint: "Facility patient intake & clinical oversight" },
+  { value: "doctor", label: "Doctor", hint: "Administrator approval and patient permission are required to view records." },
+  { value: "clinic", label: "Clinic", hint: "Administrator approval and patient permission are required to view records." },
 ];
 
 interface RegisterFieldErrors {

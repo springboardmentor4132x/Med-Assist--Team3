@@ -164,6 +164,7 @@ async function rawResponse(
   try {
     response = await fetch(`${API_BASE}${path}`, {
       ...init,
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         ...(init.headers || {}),
@@ -217,6 +218,7 @@ export async function refreshTokenRequest(
 }
 
 export async function fetchDemoAccounts(): Promise<DemoAccount[]> {
+  if (!import.meta.env.DEV) return [];
   try {
     return await rawFetch<DemoAccount[]>("/api/v1/auth/demo-accounts");
   } catch {
@@ -340,6 +342,10 @@ export function authorizedBlob(path: string): Promise<Blob> {
   return authorizedRequest<Blob>(path, { method: "GET" }, true, (response) =>
     response.blob(),
   );
+}
+
+export function authorizedVoid(path: string, init: RequestInit): Promise<void> {
+  return authorizedRequest<void>(path, init, true, async () => undefined);
 }
 
 export async function getCurrentUserRequest(): Promise<User> {

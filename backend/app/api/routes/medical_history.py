@@ -46,4 +46,4 @@ def get_patient_medical_history(
     ),
 ):
     """Allow authorized healthcare providers and admins to view a patient's history."""
-    return get_patient_history_for_provider(db, patient_id)
+    return get_patient_history_for_provider(db, current_user, patient_id)
