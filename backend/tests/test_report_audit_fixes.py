@@ -105,3 +105,27 @@ def test_incomplete_saved_data_returns_actionable_errors_without_creating_report
     db_session.commit()
     assert client.get(f"/api/v1/reports/{stored.id}", headers=headers).status_code == 409
     assert client.get(f"/api/v1/reports/{stored.id}/download", headers=headers).status_code == 409
+
+
+def test_malformed_nested_risk_records_return_409_without_saving_reports(client, db_session):
+    headers = login_headers(client)
+    cases = [({"request_snapshot": None}, []), ({"request_snapshot": []}, []),
+             ({"request_snapshot": "invalid"}, []), ({"request_snapshot": {"vitals": ["invalid"]}}, []),
+             ({"request_snapshot": {"vitals": {"spo2": "invalid"}}}, []),
+             ({}, ["invalid"]), ({}, {"factor": "invalid container"}), ([], [])]
+    for context, factors in cases:
+        source = HealthRiskAssessment(user_id=1, status="provisional", risk_score=0,
+                                      input_context=context, contributing_factors=factors)
+        db_session.add(source)
+        db_session.commit()
+        response = client.post("/api/v1/reports/risk-assessment", headers=headers, json={"risk_assessment_id": source.id})
+        assert response.status_code == 409
+        assert "new risk assessment" in response.json()["detail"].lower()
+        assert client.post("/api/v1/reports/patient-summary", headers=headers, json={}).status_code == 409
+        assert db_session.query(HealthReport).count() == 0
+        db_session.delete(source)
+        db_session.commit()
+    legacy = HealthRiskAssessment(user_id=1, status="provisional", risk_score=0, input_context={}, contributing_factors=[])
+    db_session.add(legacy)
+    db_session.commit()
+    assert client.post("/api/v1/reports/risk-assessment", headers=headers, json={"risk_assessment_id": legacy.id}).status_code == 201

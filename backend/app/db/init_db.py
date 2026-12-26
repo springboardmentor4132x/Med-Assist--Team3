@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.security import hash_password
 from app.db.session import Base, SessionLocal
-from app.models import User, UserRole
+from app.models import PatientAccessGrant, ProviderApproval, User, UserRole
 
 DEMO_ACCOUNTS: tuple[dict[str, str], ...] = (
     {
@@ -41,6 +41,7 @@ def seed_demo_users(db: Session) -> None:
     """Create development-only demo accounts if they do not yet exist."""
     existing_emails = set(db.scalars(select(User.email)).all())
     created = False
+    created_emails: set[str] = set()
     for account in DEMO_ACCOUNTS:
         if account["email"] in existing_emails:
             continue
@@ -54,8 +55,22 @@ def seed_demo_users(db: Session) -> None:
             )
         )
         created = True
+        created_emails.add(account["email"])
     if created:
         db.commit()
+        # Only newly seeded, local demonstration providers receive sample access.
+        # Existing approvals and revoked permissions are never reset on startup.
+        users = {user.email: user for user in db.scalars(select(User).where(User.email.in_(
+            [account["email"] for account in DEMO_ACCOUNTS])))}
+        admin = users.get("admin@medassist.ai")
+        patient = users.get("patient@medassist.ai")
+        if admin and patient and admin.role == "admin" and patient.role == "patient":
+            for email in created_emails:
+                provider = users[email]
+                if provider.role in {"doctor", "clinic"}:
+                    db.add(ProviderApproval(provider_id=provider.id, approved=True, approved_by=admin.id))
+                    db.add(PatientAccessGrant(patient_id=patient.id, provider_id=provider.id, active=True))
+            db.commit()
 
 
 def init_db(db_engine: Engine, settings: Settings) -> None:

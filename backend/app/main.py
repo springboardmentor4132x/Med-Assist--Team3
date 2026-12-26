@@ -19,12 +19,14 @@ from app.api.routes import medical_history
 from app.api.routes.health_risk import router as health_risk_router
 from app.api.routes.reports import router as reports_router
 from app.api.routes.analytics import router as analytics_router
+from app.api.routes.patient_access import router as patient_access_router
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.db.init_db import init_db
 from app.db.session import engine
 from app.core.performance import PerformanceMiddleware
+from app.core.privacy import PrivateAPIMiddleware
 from app.services.performance_service import PerformanceStore
 
 
@@ -63,6 +65,7 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(PrivateAPIMiddleware)
 
     register_exception_handlers(app)
 
@@ -84,6 +87,7 @@ def create_app(
     app.include_router(recommendations_router, prefix="/api/v1")
     app.include_router(reports_router, prefix="/api/v1")
     app.include_router(analytics_router, prefix="/api/v1")
+    app.include_router(patient_access_router, prefix="/api/v1")
     return app
 
 

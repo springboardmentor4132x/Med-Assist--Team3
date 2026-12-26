@@ -8,34 +8,25 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import HealthReport, HealthRiskAssessment, MedicalHistory, RecommendationPlan, SymptomSubmission, User, UserRole
+from app.models import HealthReport, HealthRiskAssessment, MedicalHistory, RecommendationPlan, SymptomSubmission, User
 from app.schemas.disease_prediction import ComprehensivePredictionResponse
 from app.schemas.reports import ReportDetail, ReportListItem, ReportSourceItem
 from app.schemas.symptoms import ValidatedSymptom
 from app.schemas.risk_categorization import RiskCategorizationResponse
 from app.schemas.medical_history import MedicalHistoryResponse
+from app.schemas.emergency import VitalSignsInput
+from app.services.patient_access_service import authorize_patient
 from app.services.disease_ml_service import PredictionModelUnavailable, predict_comprehensive_assessment
 
 REPORT_DISCLAIMER = (
     "Educational guidance only. This report cannot confirm a diagnosis or replace professional medical care. "
     "Clinical accuracy has not been established. Benchmark scores and symptom alignment are not the probability that a diagnosis is correct."
 )
-PROVIDER_ROLES = {UserRole.DOCTOR.value, UserRole.CLINIC.value, UserRole.ADMIN.value}
 
 
 def utc_iso(value: datetime) -> str:
     """SQLite drops timezone information; all persisted application times are UTC."""
     return (value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)).isoformat()
-
-
-def authorize_patient(db: Session, actor: User, patient_id: int) -> User:
-    # Match existing medical-history provider access; hide other patients from patients.
-    if actor.id != patient_id and actor.role not in PROVIDER_ROLES:
-        raise HTTPException(404, "Patient record not found.")
-    patient = db.get(User, patient_id)
-    if patient is None or patient.role != UserRole.PATIENT.value:
-        raise HTTPException(404, "Patient record not found.")
-    return patient
 
 
 def field(label: str, value: Any) -> dict[str, str]:
@@ -142,9 +133,18 @@ def create_disease_report(db: Session, actor: User, assessment_id: int) -> Repor
 
 
 def risk_record_data(source: HealthRiskAssessment) -> dict[str, Any]:
-    context = deepcopy(source.input_context or {})
+    context = deepcopy(source.input_context) if source.input_context is not None else {}
     if not isinstance(context, dict):
         raise HTTPException(409, "This saved risk record is incomplete. Run a new risk assessment before reporting it.")
+    request = context.get("request_snapshot", {})
+    factors = deepcopy(source.contributing_factors) if source.contributing_factors is not None else []
+    if not isinstance(request, dict) or not isinstance(factors, list) or any(not isinstance(item, dict) for item in factors):
+        raise HTTPException(409, "This saved risk record is incomplete. Run a new risk assessment before reporting it.")
+    if request.get("vitals") is not None:
+        try:
+            VitalSignsInput.model_validate(request["vitals"])
+        except ValidationError as exc:
+            raise HTTPException(409, "The saved risk measurements are incomplete. Run a new risk assessment before reporting it.") from exc
     snapshot = context.get("assessment_snapshot")
     if snapshot is not None:
         try:
@@ -158,7 +158,7 @@ def risk_record_data(source: HealthRiskAssessment) -> dict[str, Any]:
     return {
         "assessment": snapshot, "snapshot_complete": snapshot is not None,
         "recorded_score": source.risk_score, "recorded_category": category,
-        "recorded_status": source.status, "contributing_factors": deepcopy(source.contributing_factors or []),
+        "recorded_status": source.status, "contributing_factors": factors,
         "input_context": context,
     }
 
@@ -198,7 +198,7 @@ def risk_report_sections(data: dict[str, Any]) -> list[dict]:
             section("Care and monitoring steps", [field(f"Step {index + 1}", step) for index, step in enumerate(risk["preventive_next_steps"])]),
         ])
     else:
-        sections.append(section("Saved contributing factors", [field(item.get("factor", "Factor"), item.get("details", item.get("points"))) for item in data["contributing_factors"]]))
+        sections.append(section("Saved contributing factors", [field(str(item.get("factor") or "Factor"), item.get("details", item.get("points"))) for item in data["contributing_factors"]]))
     vitals = data["input_context"].get("request_snapshot", {}).get("vitals") or {}
     if vitals:
         labels = {"heart_rate": "Heart rate (bpm)", "spo2": "Oxygen saturation (%)", "systolic_bp": "Systolic blood pressure (mmHg)", "diastolic_bp": "Diastolic blood pressure (mmHg)", "temperature": "Temperature (C)", "respiratory_rate": "Respiratory rate (breaths/min)"}

@@ -13,7 +13,7 @@ from app.models import HealthReport, SymptomSubmission, User
 from app.schemas.analytics import AnalyticsPeriod, AnalyticsScope, DiseaseAnalytics, SymptomAnalytics
 from app.schemas.disease_prediction import ComprehensivePredictionResponse
 from app.schemas.symptoms import ValidatedSymptom
-from app.services.report_service import authorize_patient
+from app.services.patient_access_service import authorize_patient
 
 
 @dataclass(frozen=True)

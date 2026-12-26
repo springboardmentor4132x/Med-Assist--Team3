@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ClipboardList,
   ChartNoAxesCombined,
@@ -92,11 +92,11 @@ export function DashboardPage() {
             </div>
             <button
               type="button"
-              onClick={() => navigate("/symptoms")}
+              onClick={() => navigate(isPatient ? "/symptoms" : "/patient-history")}
               className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-50 sm:self-center"
             >
               <HeartPulse className="h-4 w-4 text-teal-700" />
-              Check symptoms
+              {isPatient ? "Check symptoms" : "Patient Records"}
             </button>
           </div>
         </section>
@@ -109,17 +109,19 @@ export function DashboardPage() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                 <HeartPulse className="h-6 w-6" />
               </div>
-              <h2 className="mt-4 text-base font-bold text-slate-900">Check your symptoms</h2>
+              <h2 className="mt-4 text-base font-bold text-slate-900">{isPatient ? "Check your symptoms" : "Patient access"}</h2>
               <p className="mt-1.5 text-base leading-relaxed text-slate-500">
-                Tell us what you’re feeling, add how long it has lasted, and review possible causes and care guidance.
+                {isPatient ? "Tell us what you’re feeling, add how long it has lasted, and review possible causes and care guidance."
+                  : isAdmin ? "Review provider accounts and manage approval before patients can share their records."
+                  : "Check your provider approval and find patients who have granted you access."}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => navigate("/symptoms")}
+              onClick={() => navigate(isPatient ? "/symptoms" : "/patient-access")}
               className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
             >
-              Start a check
+              {isPatient ? "Start a check" : "Manage patient access"}
             </button>
           </div>
 
@@ -145,6 +147,7 @@ export function DashboardPage() {
             >
               {isPatient ? "Update health history" : "Find a patient"}
             </button>
+            {isPatient && <Link to="/patient-access" className="mt-3 inline-flex min-h-11 items-center justify-center text-sm font-semibold text-teal-700 underline underline-offset-4">Manage record sharing</Link>}
           </div>
           {[
             { title: "Health reports", description: isPatient

@@ -25,6 +25,7 @@ from app.services.symptom_service import (
     get_user_symptom_assessments,
     validate_symptoms_input,
 )
+from app.services.patient_access_service import authorize_patient
 
 
 router = APIRouter(prefix="/symptoms", tags=["Symptom Analysis"])
@@ -203,6 +204,7 @@ def get_patient_symptom_assessments(
     ),
 ) -> list[IntegratedSymptomAssessmentResponse]:
     """Read-only access to a patient's integrated symptom + medical history assessments."""
+    authorize_patient(db, current_user, patient_id)
     return get_patient_assessments_for_provider(
         db=db, patient_id=patient_id, limit=limit
     )
