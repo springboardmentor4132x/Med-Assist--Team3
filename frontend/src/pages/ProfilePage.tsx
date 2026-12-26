@@ -495,46 +495,49 @@ export function ProfilePage() {
               No recent sign-in activity recorded yet.
             </p>
           ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-base">
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-4 font-semibold">Activity</th>
-                    <th className="py-2 pr-4 font-semibold">Status</th>
-                    <th className="py-2 pr-4 font-semibold">Details</th>
-                    <th className="py-2 font-semibold">Date &amp; Time</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {recentActivity.slice(0, 5).map((log) => {
-                    const formatted = formatSecurityEvent(log);
-                    return (
-                      <tr key={log.id} className="hover:bg-slate-50/70">
-                        <td className="py-2.5 pr-4 font-medium text-slate-800">
-                          {formatted.label}
-                        </td>
-                        <td className="py-2.5 pr-4">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-semibold ${
-                              log.success
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-rose-50 text-rose-700"
-                            }`}
-                          >
-                            {log.success ? "Verified" : "Blocked"}
-                          </span>
-                        </td>
-                        <td className="py-2.5 pr-4 text-slate-600">
-                          {formatted.summary}
-                        </td>
-                        <td className="whitespace-nowrap py-2.5 text-slate-500">
-                          {new Date(log.created_at).toLocaleString()}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="mt-4">
+              <p className="mb-2 text-sm text-slate-500 md:hidden">Scroll horizontally to view all activity columns.</p>
+              <div role="region" aria-label="Sign-in activity table" tabIndex={0} className="overflow-x-auto overscroll-x-contain rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+                <table className="w-full min-w-[42rem] text-left text-base">
+                  <thead className="whitespace-nowrap">
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-4 font-semibold">Activity</th>
+                      <th className="py-2 pr-4 font-semibold">Status</th>
+                      <th className="py-2 pr-4 font-semibold">Details</th>
+                      <th className="py-2 font-semibold">Date &amp; Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {recentActivity.slice(0, 5).map((log) => {
+                      const formatted = formatSecurityEvent(log);
+                      return (
+                        <tr key={log.id} className="hover:bg-slate-50/70">
+                          <td className="whitespace-nowrap py-2.5 pr-4 font-medium text-slate-800">
+                            {formatted.label}
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <span
+                              className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-semibold ${
+                                log.success
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-rose-50 text-rose-700"
+                              }`}
+                            >
+                              {log.success ? "Verified" : "Blocked"}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-4 text-slate-600">
+                            {formatted.summary}
+                          </td>
+                          <td className="whitespace-nowrap py-2.5 text-slate-500">
+                            {new Date(log.created_at).toLocaleString()}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </section>
